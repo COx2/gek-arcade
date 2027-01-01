@@ -20,6 +20,7 @@ var (
     ice    = style{rgb(0xe8ffff), rgb(0x28b8ff), rgb(0x2a1a8c)}
     poison = style{rgb(0xf6e0ff), rgb(0xb040ff), rgb(0x3a0a70)}
     steel  = style{rgb(0xffffff), rgb(0x98a4c8), rgb(0x202848)}
+    linked = style{rgb(0xf0ffe0), rgb(0x20e070), rgb(0x064a38)} // for chains
     gold   = style{rgb(0xffffe8), rgb(0xffb020), rgb(0x7a3a00)}
 )
 

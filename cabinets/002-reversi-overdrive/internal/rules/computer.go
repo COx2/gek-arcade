@@ -15,27 +15,43 @@ const (
     Levels = 3
 )
 
-// Choose returns the square the computer plays. There has to be a move.
-func Choose(s State, level Level, rnd *rand.Rand) int {
-    mine, theirs := s.Board[s.Turn], s.Board[s.Turn.Other()]
-    options := squares(moves(mine, theirs))
-    rnd.Shuffle(len(options), func(i, j int) { options[i], options[j] = options[j], options[i] })
+// Choose returns the move of the computer. There has to be one.
+func Choose(s State, level Level, rnd *rand.Rand) Move {
+    at := position{s.Board[s.Turn], s.Board[s.Turn.Other()], s.Charges[s.Turn], s.Charges[s.Turn.Other()]}
+    list := squares(moves(at.mine, at.theirs))
+    rnd.Shuffle(len(list), func(i, j int) { list[i], list[j] = list[j], list[i] })
     if level == Easy && rnd.IntN(3) == 0 {
-        return options[0]
+        return Move{Square: list[0]}
     }
-    depth := [Levels]int{0, 2, 7}[level]
-    // Near the end, the hard computer looks at every possible game
-    if empty := 64 - bits.OnesCount64(mine|theirs); level == Hard && empty <= 13 {
-        depth = empty + 2 // passes need a step, too
-    }
-    best, alpha := options[0], -limit
-    for _, square := range options {
-        turned := flips(mine, theirs, square)
-        if v := -search(theirs&^turned, mine|turned|1<<square, depth, -limit, -alpha, false); v > alpha {
-            best, alpha = square, v
+    var options []Move
+    for _, square := range list {
+        _, links := chain(at.mine, at.theirs, square, at.charges)
+        for n := range links + 1 {
+            options = append(options, Move{square, n})
         }
     }
-    return best
+    if level != Hard {
+        look := search{left: limit}
+        return options[look.best(at, options, [Hard]int{0, 2}[level])]
+    }
+    // Chains make the number of possible moves very different from turn to turn. So look one move further each time until
+    // it has been enough, or until every possible game has been seen
+    look := search{left: patience}
+    for depth := 2; ; depth++ {
+        look.cut = false
+        i := look.best(at, options, depth)
+        if look.left <= 0 {
+            break // this time isn't complete
+        }
+        // The best one goes first, because the search is faster then
+        best := options[i]
+        copy(options[1:i+1], options[:i])
+        options[0] = best
+        if !look.cut {
+            break
+        }
+    }
+    return options[0]
 }
 
 func squares(set uint64) (list []int) {
@@ -46,16 +62,56 @@ func squares(set uint64) (list []int) {
 }
 
 const (
-    limit = 1 << 30
-    win   = 1 << 20 // the value of a finished game, plus the difference in discs
+    limit    = 1 << 30
+    win      = 1 << 20 // the value of a finished game, plus the difference in discs
+    patience = 400_000 // positions the hard computer looks at for a move
+    charge   = 50      // the worth of a charge that isn't used yet
 )
 
-// search returns how good the position is for the owner of mine, who is to move (negamax with alpha-beta cuts).
-func search(mine, theirs uint64, depth, alpha, beta int, passed bool) int {
-    options := moves(mine, theirs)
+// position is a State from the view of the side that is to move.
+type position struct {
+    mine, theirs        uint64
+    charges, theirsLeft int
+}
+
+func (p position) pass() position { return position{p.theirs, p.mine, p.theirsLeft, p.charges} }
+
+// play returns the position after a move with the first waves of a chain.
+func (p position) play(square int, w *waves, links int) position {
+    turned := uint64(1) << square
+    for _, set := range w[:links+1] {
+        turned |= set
+    }
+    return position{p.theirs &^ turned, p.mine | turned, p.theirsLeft, p.charges - links}
+}
+
+// search looks ahead.
+type search struct {
+    left int  // how many positions it may still look at
+    cut  bool // it had to guess the value of a position, because the game wasn't over there
+}
+
+// best returns the index of the best move.
+func (s *search) best(p position, options []Move, depth int) int {
+    best, alpha := 0, -limit
+    for i, m := range options {
+        w, _ := chain(p.mine, p.theirs, m.Square, m.Links)
+        if v := -s.value(p.play(m.Square, &w, m.Links), depth, -limit, -alpha, false); v > alpha {
+            best, alpha = i, v
+        }
+    }
+    return best
+}
+
+// value returns how good a position is for the side that is to move (negamax with alpha-beta cuts).
+func (s *search) value(p position, depth, alpha, beta int, passed bool) int {
+    if s.left--; s.left <= 0 {
+        return 0
+    }
+    options := moves(p.mine, p.theirs)
     if options == 0 {
-        if passed || moves(theirs, mine) == 0 {
-            d := bits.OnesCount64(mine) - bits.OnesCount64(theirs)
+        if passed || moves(p.theirs, p.mine) == 0 {
+            d := bits.OnesCount64(p.mine) - bits.OnesCount64(p.theirs)
             switch {
             case d > 0:
                 return win + d
@@ -64,19 +120,22 @@ func search(mine, theirs uint64, depth, alpha, beta int, passed bool) int {
             }
             return 0
         }
-        return -search(theirs, mine, depth, -beta, -alpha, true)
+        return -s.value(p.pass(), depth, -beta, -alpha, true)
     }
     if depth <= 0 {
-        return value(mine, theirs, options)
+        s.cut = true
+        return guess(p, options)
     }
     // Corners first, because good moves early cut off more of the rest
     for _, set := range [2]uint64{options & corners, options &^ corners} {
         for ; set != 0; set &= set - 1 {
             square := bits.TrailingZeros64(set)
-            turned := flips(mine, theirs, square)
-            alpha = max(alpha, -search(theirs&^turned, mine|turned|1<<square, depth-1, -beta, -alpha, false))
-            if alpha >= beta {
-                return alpha
+            w, most := chain(p.mine, p.theirs, square, p.charges)
+            for links := range most + 1 {
+                alpha = max(alpha, -s.value(p.play(square, &w, links), depth-1, -beta, -alpha, false))
+                if alpha >= beta {
+                    return alpha
+                }
             }
         }
     }
@@ -97,11 +156,11 @@ var zones = []struct {
     {0x00003c3c3c3c0000 &^ (1<<27 | 1<<28 | 1<<35 | 1<<36), 1},        // the middle
 }
 
-// value guesses how good a position is: the squares taken, and how free each side is to move.
-func value(mine, theirs, options uint64) int {
-    v := 7 * (bits.OnesCount64(options) - bits.OnesCount64(moves(theirs, mine)))
+// guess returns how good a position looks: the squares taken, how free each side is to move, and the charges left.
+func guess(p position, options uint64) int {
+    v := 7*(bits.OnesCount64(options)-bits.OnesCount64(moves(p.theirs, p.mine))) + charge*(p.charges-p.theirsLeft)
     for _, z := range zones {
-        v += z.worth * (bits.OnesCount64(mine&z.squares) - bits.OnesCount64(theirs&z.squares))
+        v += z.worth * (bits.OnesCount64(p.mine&z.squares) - bits.OnesCount64(p.theirs&z.squares))
     }
     return v
 }

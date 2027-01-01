@@ -79,9 +79,10 @@ type Game struct {
     state  rules.State
     people bool // two people play. Otherwise, a person plays black
     level  rules.Level
-    answer chan int
+    answer chan rules.Move
     discs  [64]disc
     cursor int // the square you point at, or -1
+    links  int // the longest chain that the next move may set off
     mx, my int
 
     now    float64 // seconds on the timeline, which can stop or go slowly
@@ -93,6 +94,7 @@ type Game struct {
     heat, heatNow float64 // how wild everything is, from 0 to 1
     combo         int
     score         [2]int // what the show has counted so far
+    charges       [2]int // the charges that the show has not used yet
     view          view
     words         []word
     ripples       []ripple
@@ -128,7 +130,7 @@ func (g *Game) show() {
 func (g *Game) reset(s scene) {
     g.scene, g.events, g.words, g.answer = s, nil, nil, nil
     g.discs, g.combo, g.heat = [64]disc{}, 0, 0.1
-    g.freeze, g.slow, g.cursor = 0, 1, -1
+    g.freeze, g.slow, g.cursor, g.links = 0, 1, -1, 0
 }
 
 // start begins a game.
@@ -136,6 +138,7 @@ func (g *Game) start(choice int) {
     g.reset(playing)
     g.choice, g.people, g.level = choice, choice == 3, rules.Level(min(choice, 2))
     g.state, g.score = rules.Start(), [2]int{2, 2}
+    g.charges = g.state.Charges
     g.sound.Crash(1)
     n := 0
     for i := range 64 {
@@ -216,7 +219,7 @@ func (g *Game) turn() {
         g.at(1.3, func() { g.state = g.state.Pass() })
     case !g.human():
         if g.answer == nil {
-            g.answer = make(chan int, 1)
+            g.answer = make(chan rules.Move, 1)
             answer, state, level := g.answer, g.state, g.level
             rnd := rand.New(rand.NewPCG(g.rnd.Uint64(), g.rnd.Uint64()))
             go func() { answer <- rules.Choose(state, level, rnd) }()
@@ -224,9 +227,9 @@ func (g *Game) turn() {
             return
         }
         select {
-        case square := <-g.answer:
+        case m := <-g.answer:
             g.answer = nil
-            g.play(square)
+            g.play(m)
         default:
         }
     }
@@ -250,13 +253,13 @@ func place(square int) tetra3d.Vector3 {
 }
 
 // play puts a disc on a square and plans the show for it.
-func (g *Game) play(square int) {
-    side := g.state.Turn
-    turned := g.state.Flips(square)
-    g.state = g.state.Play(square)
-    g.cursor = -1
+func (g *Game) play(m rules.Move) {
+    side, square := g.state.Turn, m.Square
+    waves := g.state.Hops(m)
+    g.state = g.state.Play(m)
+    g.cursor, g.links = -1, 0
     corner := square == 0 || square == 7 || square == 56 || square == 63
-    at, n := place(square), bits.OnesCount64(turned)
+    at := place(square)
     color := light(side)
 
     // It falls
@@ -286,43 +289,79 @@ func (g *Game) play(square int) {
         }
     })
 
-    // Lightning jumps to the others, the nearest first. Many discs go faster
-    gap := math.Min(0.15, 1.3/float64(n))
-    k := 0
-    const turn = 0.5
-    for distance := 1; distance < 8; distance++ {
-        for i := range 64 {
-            if turned>>i&1 == 0 || max(abs(i%8-square%8), abs(i/8-square/8)) != distance {
-                continue
-            }
-            nth, start := k, fall+0.12+float64(k)*gap
-            k++
-            to := place(i)
-            pan := float64(i%8)/3.5 - 1
-            axis := math.Atan2(float64(to.Z-at.Z), float64(to.X-at.X)) + math.Pi/2
-            g.at(start, func() {
-                g.discs[i] = disc{side: side, motion: flipping, start: g.now, end: g.now + turn, spins: float64(1 + nth/3), axis: axis}
-                g.glow.bolts = append(g.glow.bolts, bolt{from: at, to: to, life: 0.28, width: 0.16, color: color})
-                g.sound.Zap(pan * 0.8)
-            })
-            g.at(start+turn, func() {
-                g.combo = nth + 1
-                g.score[side]++
-                g.score[side.Other()]--
-                g.discs[i].motion = resting
-                g.glow.burst(to, 26, 4.5, 0.7, 0.7, 0.10, color, col(1, 1, 1))
-                g.glow.waves = append(g.glow.waves, wave{at: to, life: 0.45, reach: 1.3, color: color})
-                g.ripple(to, 0.10+0.012*float64(nth))
-                g.view.kick(0.10 + 0.02*float64(nth))
-                g.sound.Hit(nth, pan*0.7)
-                g.hit(nth+1, to, side)
-            })
+    // Lightning jumps to the others, the nearest first. Then it jumps on from there, once for each link of the chain
+    n, next := 0, fall+0.12
+    for link, hops := range waves {
+        if link > 0 {
+            g.at(next, func() { g.chain(link, hops, side) })
+            next += 0.4
+        }
+        gap := math.Min(0.15, 1.3/float64(len(hops))) // many discs go faster
+        for i, h := range hops {
+            g.at(next+float64(i)*gap, func() { g.turnOver(h, n+i, side) })
+        }
+        n += len(hops)
+        next += float64(len(hops)-1)*gap + turning
+    }
+    g.at(next+0.06, func() { g.praise(n, side) })
+    g.at(next+0.5, func() { g.combo = 0 })
+}
+
+const turning = 0.5 // seconds a disc needs to turn over
+
+// turnOver sends lightning to a disc, the nth one of the combo.
+func (g *Game) turnOver(h rules.Hop, nth int, side rules.Side) {
+    at, to, color := place(h.From), place(h.To), light(side)
+    pan := float64(h.To%8)/3.5 - 1
+    axis := math.Atan2(float64(to.Z-at.Z), float64(to.X-at.X)) + math.Pi/2
+    g.discs[h.To] = disc{side: side, motion: flipping, start: g.now, end: g.now + turning, spins: float64(1 + min(nth/3, 5)), axis: axis}
+    g.glow.bolts = append(g.glow.bolts, bolt{from: at, to: to, life: 0.28, width: 0.16, color: color})
+    g.sound.Zap(pan * 0.8)
+    g.at(turning, func() {
+        wild := math.Min(float64(nth), 18)
+        g.combo = nth + 1
+        g.score[side]++
+        g.score[side.Other()]--
+        g.discs[h.To].motion = resting
+        g.glow.burst(to, 26, 4.5, 0.7, 0.7, 0.10, color, col(1, 1, 1))
+        g.glow.waves = append(g.glow.waves, wave{at: to, life: 0.45, reach: 1.3, color: color})
+        g.ripple(to, 0.10+0.012*wild)
+        g.view.kick(0.10 + 0.02*wild)
+        g.sound.Hit(nth, pan*0.7)
+        g.hit(nth+1, to, side)
+    })
+}
+
+// chain announces a link of a chain, and loads the discs that it starts from.
+func (g *Game) chain(link int, hops []rules.Hop, side rules.Side) {
+    g.charges[side]--
+    what := [rules.Charges]string{"CHAIN!", "DOUBLE CHAIN!!", "TRIPLE CHAIN!!!"}[link-1]
+    g.say(what, 120+20*float64(link), linked, Height*0.3, 0.8)
+    power := float64(link) / rules.Charges
+    g.heat = math.Min(1, g.heat+0.1)
+    g.sound.Crash(power)
+    g.sound.Boom(0.4 + 0.4*power)
+    g.flashes(0.4, 1, 0.7, 0.35*power)
+    g.view.kick(0.3 + 0.4*power)
+    g.zoom = math.Max(g.zoom, 0.2*power)
+    g.split = math.Max(g.split, 20*power)
+    if link == rules.Charges {
+        g.slow = 0.3
+        g.view.spin += 2 * math.Pi
+    }
+    loaded := map[int]bool{}
+    for _, h := range hops {
+        if !loaded[h.From] {
+            loaded[h.From] = true
+            at := place(h.From)
+            g.glow.burst(at, 40, 5, 1, 0.8, 0.12, chainLight, col(1, 1, 1))
+            g.glow.bolts = append(g.glow.bolts, bolt{from: at, to: at.Add(vec(0, 5, 0)), life: 0.7, width: 0.6, color: chainLight, straight: true})
         }
     }
-    end := fall + 0.12 + float64(n-1)*gap + turn
-    g.at(end+0.06, func() { g.praise(n, side) })
-    g.at(end+0.5, func() { g.combo = 0 })
 }
+
+// chainLight is the color of everything that has to do with chains.
+var chainLight = col(0.3, 1, 0.55)
 
 // praise comments on the number of discs, as loudly as possible.
 func (g *Game) praise(n int, side rules.Side) {

@@ -248,6 +248,12 @@ func (g *Game) arrange() {
     s := g.stage
     phase, beat := g.sound.Beat()
     pulse := math.Exp(-phase*4) * (0.3 + 0.7*g.heatNow)
+    var hover [64]float32
+    for wave, hops := range g.planned() {
+        for _, h := range hops {
+            hover[h.To] = g.hover(wave)
+        }
+    }
     for i := range 64 {
         at := place(i)
         s.tiles[i].SetLocalPosition(at.X, -0.3+g.lift(at), at.Z)
@@ -256,6 +262,7 @@ func (g *Game) arrange() {
         s.discs[i].SetVisible(show, false)
         if show {
             p, turn := g.pose(i)
+            p.Y += hover[i]
             s.discs[i].SetLocalPositionVec(p)
             s.discs[i].SetLocalRotation(turn)
         }
@@ -334,6 +341,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
                 g.glow.dot(g.stage, at.Add(vec(0, 0.4, 0)), 0.55+0.2*pulse, col(0.15, 0.9, 0.75), 0.45)
             }
         }
+        g.plan()
     }
     g.glow.draw(picture, g.stage)
     bloom := float32(0.55 + 0.35*g.heatNow)
@@ -352,6 +360,37 @@ func (g *Game) Draw(screen *ebiten.Image) {
         flash[i] = float32(math.Min(g.flash[i], 0.75) * limit)
     }
     e.finish(screen, split, zoom, g.real, flash, Width/2, Height/2)
+}
+
+// planned returns what the move you point at would do. It's empty while no chain is loaded.
+func (g *Game) planned() [][]rules.Hop {
+    if g.links == 0 || !g.mayChoose() || g.cursor < 0 || g.state.Moves()>>g.cursor&1 == 0 {
+        return nil
+    }
+    return g.state.Hops(rules.Move{Square: g.cursor, Links: g.links})
+}
+
+// hover is how high the discs of a planned wave float, so that you see them in any light.
+func (g *Game) hover(wave int) float32 {
+    return 0.3 + 0.1*float32(wave) + 0.05*float32(math.Sin(g.real*7-float64(wave)))
+}
+
+// plan draws the way of the planned chain.
+func (g *Game) plan() {
+    height := map[int]float32{g.cursor: 0.3}
+    for wave, hops := range g.planned() {
+        c := light(g.state.Turn)
+        if wave > 0 {
+            c = chainLight
+        }
+        for _, h := range hops {
+            height[h.To] = g.hover(wave) + 0.2
+            from, to := place(h.From).Add(vec(0, height[h.From], 0)), place(h.To).Add(vec(0, height[h.To], 0))
+            g.glow.line(g.stage, from, to, 0.3, c, 1.2)
+            g.glow.line(g.stage, from, to, 0.1, col(1, 1, 1), 0.9)
+            g.glow.dot(g.stage, to, 0.5, c, 1)
+        }
+    }
 }
 
 func mixed(a, b tetra3d.Color4, t float32) tetra3d.Color4 {
@@ -373,7 +412,7 @@ func (g *Game) drawWords(dst *ebiten.Image, pulse float64) {
             }
             l.stamp(dst, c, 50, st, Width/2, float64(menuY+i*menuStep), scale, 0, 1)
         }
-        l.small(dst, "Arrows + Enter or mouse     C: calm "+onOff(g.calm)+"     M: music "+onOff(!g.mute)+"     F: full screen", 17, Width/2, Height-36, 0.5, rgb(0xc8c0e0))
+        l.small(dst, "Arrows + Enter or mouse     C: calm "+onOff(g.calm)+"     M: music "+onOff(!g.mute)+"     F: full screen     X or right click: chain", 17, Width/2, Height-36, 0.5, rgb(0xc8c0e0))
     case playing, tally, over:
         g.drawScore(dst, pulse)
     }
@@ -443,6 +482,35 @@ func (g *Game) drawScore(dst *ebiten.Image, pulse float64) {
     if g.scene != playing {
         return
     }
+    // The charges for chains. Those that the next move may use are blinking
+    for s, x := range [2]float64{left, right} {
+        align, step := 0.0, 1.0
+        if s == int(rules.White) {
+            align, step = 1, -1
+        }
+        l.small(dst, "CHAIN", 16, x, top+50, align, rgb(0xa0ffc8))
+        for i := range rules.Charges {
+            c := chainLight
+            switch {
+            case i >= g.charges[s]:
+                c = col(0.25, 0.25, 0.35)
+            case g.mayChoose() && int(g.state.Turn) == s && i >= g.charges[s]-g.links:
+                c = mixed(chainLight, col(1, 1, 1), float32(0.5+0.5*math.Sin(g.real*12)))
+            }
+            px := x + step*(64+float64(i)*30)
+            if step < 0 {
+                px -= 24
+            }
+            bar(px-2, top+52, 28, 14, col(0.02, 0.01, 0.06), 0.8)
+            bar(px, top+54, 24, 10, c, 1)
+        }
+    }
+    if g.mayChoose() && g.charges[g.state.Turn] > 0 {
+        if g.links > 0 {
+            l.stamp(dst, "CHAIN x"+strconv.Itoa(g.links), 54, linked, 180, Height-90, 1+0.08*pulse, -0.06, 1)
+        }
+        l.small(dst, "X or right click: chain", 17, 40, Height-40, 0, rgb(0xa0ffc8))
+    }
     if g.combo > 1 {
         l.stamp(dst, fmt.Sprintf("%d COMBO", g.combo), 62, fire, Width-190, 190, 1+0.1*pulse, -0.08, 1)
     }
@@ -458,8 +526,15 @@ func (g *Game) drawScore(dst *ebiten.Image, pulse float64) {
     }
     if moves := g.state.Moves(); g.mayChoose() && g.cursor >= 0 && moves>>g.cursor&1 == 1 {
         if x, y, _, ok := g.stage.project(place(g.cursor)); ok {
-            n := bits.OnesCount64(g.state.Flips(g.cursor))
-            l.stamp(dst, "+"+strconv.Itoa(n), 40, fire, float64(x), float64(y)-58, 1+0.1*pulse, 0, 1)
+            // One number for each wave: first the ordinary move, and then the links of the chain
+            what, st := "", fire
+            for link, hops := range g.state.Hops(rules.Move{Square: g.cursor, Links: g.links}) {
+                if link > 0 {
+                    what, st = what+" ", linked
+                }
+                what += "+" + strconv.Itoa(len(hops))
+            }
+            l.stamp(dst, what, 40, st, float64(x), float64(y)-58, 1+0.1*pulse, 0, 1)
         }
     }
     // The gauge

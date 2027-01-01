@@ -5,6 +5,8 @@ import (
 
     "github.com/hajimehoshi/ebiten/v2"
     "github.com/hajimehoshi/ebiten/v2/inpututil"
+
+    "yourgame/internal/rules"
 )
 
 const (
@@ -91,6 +93,8 @@ func (g *Game) input() {
         }
         if g.cursor >= 0 && (clicked() || confirmed()) {
             g.choose(g.cursor)
+        } else if inpututil.IsKeyJustPressed(ebiten.KeyX) || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight) {
+            g.load()
         }
     case over:
         if confirmed() || clicked() {
@@ -106,7 +110,23 @@ func (g *Game) choose(square int) {
         g.view.kick(0.15)
         return
     }
-    g.play(square)
+    g.play(rules.Move{Square: square, Links: g.links})
+}
+
+// load makes the chain of the next move one link longer. After the last charge, it starts again without a chain.
+func (g *Game) load() {
+    left := g.state.Charges[g.state.Turn]
+    if left == 0 {
+        g.sound.Click(true)
+        return
+    }
+    g.links = (g.links + 1) % (left + 1)
+    if g.links == 0 {
+        g.sound.Click(false)
+        return
+    }
+    g.sound.Hit(g.links*2, 0)
+    g.view.kick(0.1 * float64(g.links))
 }
 
 func choiceAt(x, y int) int {

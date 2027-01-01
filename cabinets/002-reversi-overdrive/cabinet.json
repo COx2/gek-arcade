@@ -1,12 +1,12 @@
 {
   "description": {
-    "en": "3D reversi with far too many effects. Discs fall like meteors, lightning turns the others over, and the music gets wilder to the end. It has bright flashes; C makes it calm.",
-    "ja": "演出過剰な 3D リバーシ。石は隕石のように落ち、稲妻が相手の石を裏返し、音楽は終盤に向けて激しくなる。強い光の点滅があるので、苦手な人は C で控えめに。",
-    "zh-CN": "特效过剩的 3D 黑白棋。棋子像陨石一样落下，闪电翻转对方的棋子，音乐越到后面越激烈。画面有强烈闪光，按 C 可减弱。"
+    "en": "3D reversi with far too many effects. Discs fall like meteors, lightning turns the others over, and chains (3 links a game) go on from there. The music gets wilder to the end. It has bright flashes; C makes it calm.",
+    "ja": "演出過剰な 3D リバーシ。石は隕石のように落ち、稲妻が相手の石を裏返し、1 ゲーム 3 回分のチェーンでさらに裏返しがつながり、音楽は終盤に向けて激しくなる。強い光の点滅があるので、苦手な人は C で控えめに。",
+    "zh-CN": "特效过剩的 3D 黑白棋。棋子像陨石一样落下，闪电翻转对方的棋子，每局 3 次的连锁让翻转继续延伸，音乐越到后面越激烈。画面有强烈闪光，按 C 可减弱。"
   },
   "controls": {
-    "en": "Mouse, or arrows and Enter. Hold to fast-forward. C calm, M music, F full screen, Esc title",
-    "ja": "マウス、または矢印と Enter。押し続けると早送り。C 控えめ、M 音楽、F 全画面、Esc タイトル",
-    "zh-CN": "鼠标，或方向键和 Enter。按住可快进。C 减弱特效，M 音乐，F 全屏，Esc 标题"
+    "en": "Mouse, or arrows and Enter. X or right click chains. Hold to fast-forward. C calm, M music, F full screen, Esc title",
+    "ja": "マウス、または矢印と Enter。X か右クリックでチェーン。押し続けると早送り。C 控えめ、M 音楽、F 全画面、Esc タイトル",
+    "zh-CN": "鼠标，或方向键和 Enter。X 或右键：连锁。按住可快进。C 减弱特效，M 音乐，F 全屏，Esc 标题"
   }
 }
