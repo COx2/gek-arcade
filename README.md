@@ -2,6 +2,8 @@
 
 English | [日本語](README.ja.md) | [简体中文](README.zh-CN.md)
 
+![GEK ARCADE: one small game every Sunday. A row of arcade cabinets running RV-8 and Reversi Overdrive, and a dark one for next Sunday](docs/images/social-preview.png)
+
 A tiny arcade of Sunday-made games, built with [gek-stack](https://github.com/COx2/gek-stack).
 
 One small game joins the arcade every Sunday. It's also an experiment: how easily and cheaply can gek-stack (Go + Ebitengine + Kompou) get a game into people's hands? The results are in [SCORES](SCORES.md).

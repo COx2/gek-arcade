@@ -2,6 +2,8 @@
 
 [English](README.md) | [日本語](README.ja.md) | 简体中文
 
+![GEK ARCADE：每个星期日一个小游戏。并排的街机上运行着 RV-8 和 Reversi Overdrive，旁边一台熄灯的街机等待下个星期日的游戏](docs/images/social-preview.png)
+
 这是一个每个星期日增加一个小游戏的“游戏厅”，游戏用 [gek-stack](https://github.com/COx2/gek-stack) 制作。它同时也是一项实验：用 gek-stack（Go + Ebitengine + Kompou）能多轻松、多低成本地让别人玩到游戏？结果见 [SCORES](SCORES.zh-CN.md)。
 
 ## 游戏列表

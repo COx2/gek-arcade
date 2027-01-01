@@ -2,6 +2,8 @@
 
 [English](README.md) | 日本語 | [简体中文](README.zh-CN.md)
 
+![GEK ARCADE。毎週日曜日に小さなゲームを 1 本。RV-8 と Reversi Overdrive が動いている筐体と、次の日曜日のゲームを待つ暗い筐体が並んでいる](docs/images/social-preview.png)
+
 毎週日曜日に 1 本ずつ、小さなゲームを足していく「ゲームセンター」です。gek-stack（Go + Ebitengine + Kompou）でどれだけ楽に、安く、人に遊んでもらえるかを測る実験も兼ねています。結果は [SCORES](SCORES.ja.md) にあります。
 
 ## ゲーム一覧
