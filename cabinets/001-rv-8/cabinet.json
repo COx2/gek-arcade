@@ -5,8 +5,8 @@
     "zh-CN": "外形像小型合成器的黑白棋。棋盘就是音序器，棋子会直接变成音乐。屏幕里的水边小镇有 64 扇窗，随棋子亮起。"
   },
   "controls": {
-    "en": "Mouse: click a pad, drag or click a knob. Keys: arrows and Enter, N new, U undo, S side, L loop, F full screen, 1-4 knobs",
-    "ja": "マウス: パッドをクリック、つまみをドラッグかクリック。キー: 矢印と Enter、N 新しいゲーム、U 戻す、S 色、L ループ、F 全画面、1〜4 つまみ",
-    "zh-CN": "鼠标：点击方格，拖动或点击旋钮。按键：方向键和 Enter，N 新游戏，U 悔棋，S 换边，L 循环，F 全屏，1-4 旋钮"
+    "en": "Mouse: click a pad, drag or click a knob. Keys: arrows and Enter, N new, U undo, S side, L loop, F full screen, 1-4 knobs. Or a gamepad",
+    "ja": "マウス: パッドをクリック、つまみをドラッグかクリック。キー: 矢印と Enter、N 新しいゲーム、U 戻す、S 色、L ループ、F 全画面、1〜4 つまみ。ゲームパッドにも対応",
+    "zh-CN": "鼠标：点击方格，拖动或点击旋钮。按键：方向键和 Enter，N 新游戏，U 悔棋，S 换边，L 循环，F 全屏，1-4 旋钮。也支持手柄"
   }
 }

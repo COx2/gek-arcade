@@ -4,6 +4,8 @@ import (
     "math"
     "testing"
 
+    "github.com/hajimehoshi/ebiten/v2"
+
     "yourgame/internal/rules"
     "yourgame/internal/sound"
 )
@@ -115,5 +117,91 @@ func TestLoad(t *testing.T) {
 func TestMenu(t *testing.T) {
     if choiceAt(Width/2, menuY+menuStep*2) != 2 || choiceAt(Width/2, 100) != -1 || choiceAt(20, menuY) != -1 {
         t.Error("the menu is somewhere else")
+    }
+}
+
+// push gives the game one tick in which a button of a gamepad has been down for some ticks.
+func push(g *Game, button ebiten.StandardGamepadButton, ticks int) {
+    g.pads = gamepads{}
+    g.pads.ticks[button] = ticks
+    g.input()
+    g.pads = gamepads{}
+}
+
+func TestGamepad(t *testing.T) {
+    g := New(sound.Silent())
+    g.input() // the mouse has come to its place
+    point := func(x, y float64) {
+        g.pads = gamepads{}
+        g.pads.point(x, y)
+        g.input()
+        g.pads = gamepads{}
+    }
+    point(0, 1)
+    point(0, 1)
+    if g.choice != 3 || !g.byPad {
+        t.Errorf("choice %d, by a gamepad: %v", g.choice, g.byPad)
+    }
+    push(g, padA, 1)
+    if g.scene != playing || !g.people {
+        t.Fatal("A didn't start the game")
+    }
+    for range 60 * 20 {
+        if g.mayChoose() {
+            break
+        }
+        _ = g.Update()
+    }
+    push(g, padX, 1)
+    if g.links != 1 {
+        t.Errorf("X loaded %d links", g.links)
+    }
+    point(1, 0) // shows the cursor on 27
+    point(0, -1)
+    if g.cursor != 19 {
+        t.Errorf("the cursor is at %d", g.cursor)
+    }
+    push(g, padA, 2) // still held
+    if g.state != rules.Start() {
+        t.Error("a held button put down a disc")
+    }
+    push(g, padA, 1)
+    if g.state == rules.Start() {
+        t.Error("A didn't put down a disc")
+    }
+    g.pads.ticks[padA] = 16
+    if !g.hurry() {
+        t.Error("holding A isn't a fast-forward")
+    }
+    push(g, padY, 1)
+    push(g, padRB, 1)
+    if !g.calm || !g.mute {
+        t.Error("Y and RB didn't switch calm and music")
+    }
+    push(g, padStart, 1)
+    if g.scene != title {
+        t.Error("Start didn't go back to the title")
+    }
+}
+
+func TestStick(t *testing.T) {
+    var p gamepads
+    for i, test := range []struct {
+        x, y float64
+        want int
+    }{
+        {0.3, 0, 0}, // not far enough
+        {0.7, 0, 1},
+        {0.5, 0, 0}, // trembling isn't a second step
+        {0.7, 0.72, 0},
+        {0.2, 0.9, 8},
+        {0, 0, 0},
+        {0, -1, -8},
+        {-1, 0, -1},
+    } {
+        p.point(test.x, test.y)
+        if got := p.step(); got != test.want {
+            t.Errorf("%d: step %d, not %d", i, got, test.want)
+        }
     }
 }

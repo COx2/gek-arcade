@@ -84,6 +84,8 @@ type Game struct {
     cursor int // the square you point at, or -1
     links  int // the longest chain that the next move may set off
     mx, my int
+    pads   gamepads
+    byPad  bool // the last input came from a gamepad, so the hints name its buttons
 
     now    float64 // seconds on the timeline, which can stop or go slowly
     real   float64 // seconds since the start
@@ -176,6 +178,7 @@ func (g *Game) Update() error {
     const dt = 1.0 / 60
     g.real += dt
     g.sound.Tick()
+    g.pads.read()
     g.input()
 
     // The timeline: an impact stops it for a moment, and then it goes on slowly
@@ -185,7 +188,7 @@ func (g *Game) Update() error {
         step = 0
     }
     g.slow += (1 - g.slow) * 0.05
-    if g.busy() && g.scene != title && hurry() {
+    if g.busy() && g.scene != title && g.hurry() {
         step *= 3
     }
     g.now += step

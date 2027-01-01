@@ -72,6 +72,9 @@ const (
     keyFull
 )
 
+// holdTicks is how long Start has to be held for a new game.
+const holdTicks = 45
+
 // turn moves a knob by some steps and shows it on the display.
 func (g *Game) turn(i, steps int) {
     k := knobs[i]
@@ -177,14 +180,13 @@ func (g *Game) input() {
         ebiten.KeyArrowLeft: -1, ebiten.KeyArrowRight: 1, ebiten.KeyArrowUp: -8, ebiten.KeyArrowDown: 8,
     } {
         if held(key) {
-            to := g.cursor + d
-            if to >= 0 && to < 64 && (abs(d) == 8 || to/8 == g.cursor/8) && g.keyboard {
-                g.cursor = to
-            }
-            g.keyboard = true
+            g.step(d)
         }
     }
-    if inpututil.IsKeyJustPressed(ebiten.KeyEnter) || inpututil.IsKeyJustPressed(ebiten.KeySpace) {
+    if d := g.pads.step(); d != 0 {
+        g.step(d)
+    }
+    if inpututil.IsKeyJustPressed(ebiten.KeyEnter) || inpututil.IsKeyJustPressed(ebiten.KeySpace) || g.pads.hit(padA) {
         if g.keyboard {
             g.choose(g.cursor)
         }
@@ -204,13 +206,56 @@ func (g *Game) input() {
             g.turn(i, steps)
         }
     }
+
+    for button, key := range map[ebiten.StandardGamepadButton]int{
+        padB: keyUndo, padY: keySide, padX: keyLoop, padBack: keyFull,
+    } {
+        if g.pads.hit(button) {
+            g.press(key)
+        }
+    }
+    // Start is easily taken for a pause, so it has to be held
+    switch g.pads.ticks[padStart] {
+    case 1:
+        g.say("hold for new game")
+    case holdTicks:
+        g.press(keyNew)
+    }
+    for button, d := range map[ebiten.StandardGamepadButton]int{padLB: -1, padRB: 1} {
+        if g.pads.hit(button) {
+            g.look(d)
+        }
+    }
+    for button, steps := range map[ebiten.StandardGamepadButton]int{padLT: -1, padRT: 1} {
+        if repeats(g.pads.ticks[button]) {
+            g.turn(g.shown, steps)
+        }
+    }
+}
+
+// step moves the cursor. The first step only shows it.
+func (g *Game) step(d int) {
+    to := g.cursor + d
+    if to >= 0 && to < 64 && (abs(d) == 8 || to/8 == g.cursor/8) && g.keyboard {
+        g.cursor = to
+    }
+    g.keyboard = true
+}
+
+// look goes to another knob and shows it on the display, for gamepads to turn it. The first step only shows it.
+func (g *Game) look(d int) {
+    if g.tick < g.shownUntil {
+        g.shown = (g.shown + d + len(knobs)) % len(knobs)
+    }
+    g.shownUntil = g.tick + 150
+    g.sound.Note(sound.Tick, 0, 0, 0.25, 0)
 }
 
 // held is true when the key goes down, and again and again while it stays down.
-func held(key ebiten.Key) bool {
-    d := inpututil.KeyPressDuration(key)
-    return d == 1 || d >= 20 && d%4 == 0
-}
+func held(key ebiten.Key) bool { return repeats(inpututil.KeyPressDuration(key)) }
+
+// repeats says in which ticks something that is held down counts.
+func repeats(ticks int) bool { return ticks == 1 || ticks >= 20 && ticks%4 == 0 }
 
 // choose plays on the square if it's allowed.
 func (g *Game) choose(square int) {

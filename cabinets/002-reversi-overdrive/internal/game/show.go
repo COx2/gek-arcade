@@ -412,7 +412,11 @@ func (g *Game) drawWords(dst *ebiten.Image, pulse float64) {
             }
             l.stamp(dst, c, 50, st, Width/2, float64(menuY+i*menuStep), scale, 0, 1)
         }
-        l.small(dst, "Arrows + Enter or mouse     C: calm "+onOff(g.calm)+"     M: music "+onOff(!g.mute)+"     F: full screen     X or right click: chain", 17, Width/2, Height-36, 0.5, rgb(0xc8c0e0))
+        hint := "Arrows + Enter or mouse     C: calm %s     M: music %s     F: full screen     X or right click: chain"
+        if g.byPad {
+            hint = "Stick or D-pad + A/Cross     Y/Triangle: calm %s     RB/R1: music %s     Back: full screen     X/Square: chain"
+        }
+        l.small(dst, fmt.Sprintf(hint, onOff(g.calm), onOff(!g.mute)), 17, Width/2, Height-36, 0.5, rgb(0xc8c0e0))
     case playing, tally, over:
         g.drawScore(dst, pulse)
     }
@@ -441,7 +445,11 @@ func (g *Game) drawWords(dst *ebiten.Image, pulse float64) {
         l.stamp(dst, w.text, w.size, w.style, w.x, y, scale*fit, turn, alpha)
     }
     if g.scene == over && math.Mod(g.real, 1) < 0.7 {
-        l.stamp(dst, "ENTER: AGAIN     ESC: TITLE", 34, steel, Width/2, Height-60, 1, 0, 1)
+        hint := "ENTER: AGAIN     ESC: TITLE"
+        if g.byPad {
+            hint = "A/CROSS: AGAIN     START: TITLE"
+        }
+        l.stamp(dst, hint, 34, steel, Width/2, Height-60, 1, 0, 1)
     }
 }
 
@@ -509,7 +517,11 @@ func (g *Game) drawScore(dst *ebiten.Image, pulse float64) {
         if g.links > 0 {
             l.stamp(dst, "CHAIN x"+strconv.Itoa(g.links), 54, linked, 180, Height-90, 1+0.08*pulse, -0.06, 1)
         }
-        l.small(dst, "X or right click: chain", 17, 40, Height-40, 0, rgb(0xa0ffc8))
+        hint := "X or right click: chain"
+        if g.byPad {
+            hint = "X/Square: chain"
+        }
+        l.small(dst, hint, 17, 40, Height-40, 0, rgb(0xa0ffc8))
     }
     if g.combo > 1 {
         l.stamp(dst, fmt.Sprintf("%d COMBO", g.combo), 62, fire, Width-190, 190, 1+0.1*pulse, -0.08, 1)

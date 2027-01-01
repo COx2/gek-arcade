@@ -4,7 +4,7 @@ English | [日本語](README.ja.md) | [简体中文](README.zh-CN.md)
 
 Reversi in 3D, with far too many effects. It's drawn with [Tetra3D](https://github.com/SolarLune/tetra3d).
 
-> **Warning:** This game has bright flashes and shaking pictures. Press C to turn on the calm mode, which reduces them.
+> **Warning:** This game has bright flashes and shaking pictures. Press C (Y on a gamepad) to turn on the calm mode, which reduces them.
 
 - Every disc falls from the sky like a meteor. Lightning jumps from it to the discs it turns over, one combo at a time.
 - Taking a corner calls for slow motion, a pillar of light and a camera that flies around the board.
@@ -21,15 +21,17 @@ There is one rule that ordinary reversi doesn't have. With a chain, the discs th
 - Links that turn nothing over are free.
 - A chain doesn't change where you can play. The computer has 3 charges, too.
 
-| Key or mouse | What it does |
-| --- | --- |
-| Mouse, or arrows and Enter | Chooses in the menu, and puts down a disc |
-| X or right click | Makes the chain of the next move longer: 1, 2, 3, off |
-| Hold the mouse button, Space or Enter | Fast-forward |
-| C | Calm mode: fewer flashes, less shaking |
-| M | Music on or off |
-| F | Full screen |
-| Esc | Back to the title |
+| Key or mouse | Gamepad | What it does |
+| --- | --- | --- |
+| Mouse, or arrows and Enter | D-pad or left stick, and A | Chooses in the menu, and puts down a disc |
+| X or right click | X | Makes the chain of the next move longer: 1, 2, 3, off |
+| Hold the mouse button, Space or Enter | Hold A | Fast-forward |
+| C | Y | Calm mode: fewer flashes, less shaking |
+| M | RB | Music on or off |
+| F | Back | Full screen |
+| Esc | Start | Back to the title |
+
+The letters are those of an Xbox controller. On other gamepads, use the button in the same place, for example the cross of a PlayStation controller for A. In the title, Start begins the game, too.
 
 Run these commands in the root of the repository. On Windows, use `.\arcade.cmd` in place of `./arcade`.
 

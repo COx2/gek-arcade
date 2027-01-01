@@ -14,48 +14,55 @@ const (
     menuStep = 54
 )
 
-func confirmed() bool {
-    return inpututil.IsKeyJustPressed(ebiten.KeyEnter) || inpututil.IsKeyJustPressed(ebiten.KeySpace)
+func (g *Game) confirmed() bool {
+    return inpututil.IsKeyJustPressed(ebiten.KeyEnter) || inpututil.IsKeyJustPressed(ebiten.KeySpace) || g.pads.hit(padA)
 }
 
 func clicked() bool { return inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) }
 
 // hurry is true while you hold a button, to make the show faster.
-func hurry() bool {
+func (g *Game) hurry() bool {
     return inpututil.MouseButtonPressDuration(ebiten.MouseButtonLeft) > 15 || inpututil.KeyPressDuration(ebiten.KeySpace) > 15 ||
-        inpututil.KeyPressDuration(ebiten.KeyEnter) > 15
+        inpututil.KeyPressDuration(ebiten.KeyEnter) > 15 || g.pads.ticks[padA] > 15
 }
 
 // held is true when the key goes down, and again and again while it stays down.
-func held(key ebiten.Key) bool {
-    d := inpututil.KeyPressDuration(key)
-    return d == 1 || d >= 20 && d%5 == 0
-}
+func held(key ebiten.Key) bool { return repeats(inpututil.KeyPressDuration(key)) }
+
+// repeats says in which ticks something that is held down counts.
+func repeats(ticks int) bool { return ticks == 1 || ticks >= 20 && ticks%5 == 0 }
 
 func (g *Game) input() {
-    switch {
-    case inpututil.IsKeyJustPressed(ebiten.KeyF):
-        ebiten.SetFullscreen(!ebiten.IsFullscreen())
-    case inpututil.IsKeyJustPressed(ebiten.KeyC):
-        g.calm = !g.calm
-        g.sound.Click(false)
-    case inpututil.IsKeyJustPressed(ebiten.KeyM):
-        g.mute = !g.mute
-    case inpututil.IsKeyJustPressed(ebiten.KeyEscape) && g.scene != title:
-        g.show()
-        return
-    }
     x, y := ebiten.CursorPosition()
     moved := x != g.mx || y != g.my
     g.mx, g.my = x, y
+    if g.pads.used() {
+        g.byPad = true
+    } else if moved || clicked() || len(inpututil.AppendJustPressedKeys(nil)) > 0 {
+        g.byPad = false
+    }
 
+    switch {
+    case inpututil.IsKeyJustPressed(ebiten.KeyF) || g.pads.hit(padBack):
+        ebiten.SetFullscreen(!ebiten.IsFullscreen())
+    case inpututil.IsKeyJustPressed(ebiten.KeyC) || g.pads.hit(padY):
+        g.calm = !g.calm
+        g.sound.Click(false)
+    case inpututil.IsKeyJustPressed(ebiten.KeyM) || g.pads.hit(padRB):
+        g.mute = !g.mute
+    case (inpututil.IsKeyJustPressed(ebiten.KeyEscape) || g.pads.hit(padStart)) && g.scene != title:
+        g.show()
+        return
+    }
+
+    step := g.pads.step()
     switch g.scene {
     case title:
         was := g.choice
-        if held(ebiten.KeyArrowDown) {
+        if held(ebiten.KeyArrowDown) || step == 8 {
             g.choice = (g.choice + 1) % len(choices)
         }
-        if held(ebiten.KeyArrowUp) {
+        if held(ebiten.KeyArrowUp) || step == -8 {
             g.choice = (g.choice + len(choices) - 1) % len(choices)
         }
         line := choiceAt(x, y)
@@ -65,7 +72,7 @@ func (g *Game) input() {
         if g.choice != was {
             g.sound.Click(false)
         }
-        if confirmed() || clicked() && line >= 0 {
+        if g.confirmed() || g.pads.hit(padStart) || clicked() && line >= 0 {
             g.start(g.choice)
         }
     case playing:
@@ -79,27 +86,34 @@ func (g *Game) input() {
         for key, d := range map[ebiten.Key]int{
             ebiten.KeyArrowLeft: -1, ebiten.KeyArrowRight: 1, ebiten.KeyArrowUp: -8, ebiten.KeyArrowDown: 8,
         } {
-            if !held(key) {
-                continue
+            if held(key) {
+                g.step(d)
             }
-            if g.cursor < 0 {
-                g.cursor = 27
-            } else if to := g.cursor + d; to >= 0 && to < 64 && (abs(d) == 8 || to/8 == g.cursor/8) {
-                g.cursor = to
-            }
+        }
+        if step != 0 {
+            g.step(step)
         }
         if g.cursor != was && g.cursor >= 0 {
             g.sound.Click(false)
         }
-        if g.cursor >= 0 && (clicked() || confirmed()) {
+        if g.cursor >= 0 && (clicked() || g.confirmed()) {
             g.choose(g.cursor)
-        } else if inpututil.IsKeyJustPressed(ebiten.KeyX) || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight) {
+        } else if inpututil.IsKeyJustPressed(ebiten.KeyX) || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight) || g.pads.hit(padX) {
             g.load()
         }
     case over:
-        if confirmed() || clicked() {
+        if g.confirmed() || clicked() {
             g.start(g.choice)
         }
+    }
+}
+
+// step moves the cursor. The first step only shows it.
+func (g *Game) step(d int) {
+    if g.cursor < 0 {
+        g.cursor = 27
+    } else if to := g.cursor + d; to >= 0 && to < 64 && (abs(d) == 8 || to/8 == g.cursor/8) {
+        g.cursor = to
     }
 }
 

@@ -82,8 +82,9 @@ type Game struct {
     view           canvas // how the design was last put on the screen
     mouseX, mouseY float64
     cursor         int
-    keyboard       bool // the cursor shows only while you use the keyboard
-    hover          int  // the square under the mouse, or -1
+    keyboard       bool // the cursor shows only while you use the keyboard or a gamepad
+    pads           gamepads
+    hover          int // the square under the mouse, or -1
     pressedAt      [5]int
     turning        int // the knob that is held, or -1
     turnedFrom     float64
@@ -180,6 +181,7 @@ func (g *Game) Layout(w, h int) (int, int) { return w, h }
 func (g *Game) Update() error {
     g.tick++
     g.sound.Tick()
+    g.pads.read()
     g.input()
     for i, k := range knobs {
         g.knobAngle[i] += (k.angle(*k.value(&g.set)) - g.knobAngle[i]) * 0.3

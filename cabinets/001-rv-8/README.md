@@ -8,14 +8,16 @@ Reversi in the shape of a small synthesizer, with a taste of Stockholm.
 - The town on the display has 8 houses with 8 windows each: one window for each square of the board. White discs turn the light on, and black ones close the curtains. The day goes by as the board fills up.
 - Play against the computer or with a friend. The levels are called fika (a coffee break), lagom (just right) and storm.
 
-| Mouse | Key | What it does |
-| --- | --- | --- |
-| Click a pad | Arrows, then Enter or Space | Puts a disc there. Orange lights show where you can |
-| Knobs: drag up or down, click, right-click or scroll | 1 2 3 4, with Shift to go back | Level, tempo, mood and volume |
-| `new` `undo` | N, U | Starts again, takes back your last move |
-| `black` / `white` / `both` | S | Chooses your side, or two players |
-| `loop` | L | Starts and stops the music |
-| `full` | F | Switches to full screen |
+| Mouse | Key | Gamepad | What it does |
+| --- | --- | --- | --- |
+| Click a pad | Arrows, then Enter or Space | D-pad or left stick, then A | Puts a disc there. Orange lights show where you can |
+| Knobs: drag up or down, click, right-click or scroll | 1 2 3 4, with Shift to go back | LB RB choose one, LT RT turn it | Level, tempo, mood and volume |
+| `new` `undo` | N, U | Hold Start, B | Starts again, takes back your last move |
+| `black` / `white` / `both` | S | Y | Chooses your side, or two players |
+| `loop` | L | X | Starts and stops the music |
+| `full` | F | Back | Switches to full screen |
+
+The letters are those of an Xbox controller. On other gamepads, use the button in the same place, for example the cross of a PlayStation controller for A.
 
 Run these commands in the root of the repository. On Windows, use `.\arcade.cmd` in place of `./arcade`.
 

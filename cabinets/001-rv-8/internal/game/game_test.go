@@ -4,6 +4,8 @@ import (
     "strings"
     "testing"
 
+    "github.com/hajimehoshi/ebiten/v2"
+
     "yourgame/internal/rules"
     "yourgame/internal/sound"
 )
@@ -165,5 +167,107 @@ func TestGlyphs(t *testing.T) {
         if got := number(s); got != map[string]float32{"1.5": 1.5, "0": 0, "0.05": 0.05}[s] {
             t.Errorf("number(%s) = %v", s, got)
         }
+    }
+}
+
+// push gives the game one tick in which a button of a gamepad has been down for some ticks.
+func push(g *Game, button ebiten.StandardGamepadButton, ticks int) {
+    g.pads = gamepads{}
+    g.pads.ticks[button] = ticks
+    g.input()
+    g.pads = gamepads{}
+}
+
+func TestGamepad(t *testing.T) {
+    g := start(t, twoPlayers)
+    g.input() // the mouse has come to its place
+    push(g, padA, 1)
+    if !g.keyboard || len(g.history) != 0 {
+        t.Error("the first press has to show the cursor only")
+    }
+    g.cursor = 18
+    g.pads.point(1, 0)
+    g.input()
+    if g.cursor != 19 {
+        t.Errorf("the cursor is at %d", g.cursor)
+    }
+    push(g, padA, 2) // still held
+    if len(g.history) != 0 {
+        t.Error("a held button put down a disc")
+    }
+    push(g, padA, 1)
+    if g.last != 19 {
+        t.Errorf("the last move is %d", g.last)
+    }
+    push(g, padB, 1)
+    if g.last != -1 || len(g.history) != 0 {
+        t.Error("B didn't undo")
+    }
+
+    g.restart() // the discs of the undo are still turning
+    g.choose(19)
+    push(g, padStart, 1)
+    push(g, padStart, holdTicks-1)
+    if len(g.history) != 1 {
+        t.Error("a short press of Start began a new game")
+    }
+    if s := g.status(); s != "hold for new game" || strings.ContainsFunc(s, unknown) {
+        t.Errorf("the display says %q", s)
+    }
+    push(g, padStart, holdTicks)
+    if len(g.history) != 0 {
+        t.Error("holding Start didn't begin a new game")
+    }
+    g.choose(19)
+    push(g, padStart, holdTicks+1) // still held
+    if len(g.history) != 1 {
+        t.Error("holding Start began two new games")
+    }
+
+    g.set.Volume = 5
+    push(g, padRB, 1) // shows the level
+    for range 3 {
+        push(g, padRB, 1)
+    }
+    push(g, padRT, 1)
+    push(g, padRT, 2)
+    push(g, padRT, 20)
+    push(g, padLT, 1)
+    if g.shown != 3 || g.set.Volume != 6 {
+        t.Errorf("knob %d, volume %d", g.shown, g.set.Volume)
+    }
+    push(g, padRB, 1)
+    if g.shown != 0 {
+        t.Errorf("knob %d after the last one", g.shown)
+    }
+}
+
+func TestStick(t *testing.T) {
+    var p gamepads
+    for i, test := range []struct {
+        x, y float64
+        want int
+    }{
+        {0.3, 0, 0}, // not far enough
+        {0.7, 0, 1},
+        {0.5, 0, 0}, // trembling isn't a second step
+        {0.7, 0.72, 0},
+        {0.2, 0.9, 8},
+        {0, 0, 0},
+        {0, -1, -8},
+        {-1, 0, -1},
+    } {
+        p.point(test.x, test.y)
+        if got := p.step(); got != test.want {
+            t.Errorf("%d: step %d, not %d", i, got, test.want)
+        }
+    }
+    steps := 0
+    for range 40 { // it has pointed left for one tick already
+        p.point(-1, 0)
+        steps += p.step()
+    }
+    if steps != -6 {
+        t.Errorf("%d steps while the stick is held", steps)
     }
 }
