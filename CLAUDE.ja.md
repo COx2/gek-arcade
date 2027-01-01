@@ -16,7 +16,7 @@ new → 制作 → build → finish → score
 4. `./arcade finish <id>`。下の「finish の聞き方」に従う。
 5. `./arcade score`。3 言語の `SCORES` と README のゲーム一覧が更新される。
 
-全部まとめて渡すときは `./arcade pack`。新しい版を渡す前に、毎回 `launcher/app.json` の `version` を上げる。上げないと、Windows ではインストール済みの版が置き換わらない。
+全部まとめて渡すときは `./arcade pack`。入るのは完成したゲームだけで、`--unfinished` を付けると残りも入る。新しい版を渡す前に、毎回 `launcher/app.json` の `version` を上げる。上げないと、Windows ではインストール済みの版が置き換わらない。
 
 ## 守ること
 

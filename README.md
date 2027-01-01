@@ -42,7 +42,7 @@ There are two kinds of installers for Windows and macOS. Each has a Kompou proje
 | `run <id>` | Runs the game |
 | `build <id> [windows\|macos\|all]` | Makes the installers in `cabinets/<id>/dist/` |
 | `finish <id>` | Records the completion. Run it again to add values that were still unknown |
-| `pack [windows\|macos\|all] [--check]` | Makes the all-in-one installers in `launcher/dist/`. `--check` adds game 000, only to try them out |
+| `pack [windows\|macos\|all] [--unfinished] [--check]` | Makes the all-in-one installers in `launcher/dist/`. `--unfinished` adds the games that aren't completed, too. `--check` adds game 000, only to try them out |
 | `score` | Rebuilds `SCORES` and the lists of games in the READMEs, in all three languages |
 | `exec <id\|tool\|launcher> <command>` | Runs the pinned go or kompou in that folder |
 | `fmt <id\|tool\|launcher>` | Formats the Go code in the style of this repository |

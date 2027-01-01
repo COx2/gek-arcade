@@ -25,8 +25,9 @@ const usage = `Usage: arcade [command]     (arcade.cmd on Windows)
                         make the installers in dist/ (all if left out)
   finish <id> [--set key=value]...
                         record the completion. Run it again to add values that were unknown
-  pack [windows|macos|all] [--check]
+  pack [windows|macos|all] [--unfinished] [--check]
                         make the installers of the launcher with all completed games, in launcher/dist/
+                        --unfinished adds the games that are not completed, too
                         --check adds the game for checking arcade itself, to try the installers
   score                 rebuild SCORES and the lists of games in the READMEs
   exec <id|tool|launcher> <command>...
@@ -113,7 +114,7 @@ func run(args []string) error {
         "run":   {1, 1, func() error { return a.run(args[0]) }},
         "play":  {1, 1, func() error { return a.play(args[0]) }}, // for the launcher. Adds the play to plays.jsonl
         "build": {1, 2, func() error { return a.build(args[0], args[1:]) }},
-        "pack":  {0, 2, func() error { return a.pack(args) }},
+        "pack":  {0, 3, func() error { return a.pack(args) }},
         "exec":  {2, 1000, func() error { return a.exec(args[0], args[1:]) }},
     }
     c, ok := commands[name]

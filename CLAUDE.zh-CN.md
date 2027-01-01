@@ -16,7 +16,7 @@ new → 制作 → build → finish → score
 4. `./arcade finish <id>`。按照下文“finish 的提问方式”进行。
 5. `./arcade score`。更新三种语言的 `SCORES` 和 README 中的游戏列表。
 
-要一次分发全部游戏时，运行 `./arcade pack`。每次分发新版本之前，都要提高 `launcher/app.json` 中的 `version`，否则 Windows 不会替换已安装的版本。
+要一次分发全部游戏时，运行 `./arcade pack`。默认只包含已完成的游戏，加上 `--unfinished` 则包含其余游戏。每次分发新版本之前，都要提高 `launcher/app.json` 中的 `version`，否则 Windows 不会替换已安装的版本。
 
 ## 规则
 

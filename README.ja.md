@@ -40,7 +40,7 @@ Go も Kompou も、先に入れておく必要はありません。初回だけ
 | `run <id>` | ゲームを動かす |
 | `build <id> [windows\|macos\|all]` | インストーラーを `cabinets/<id>/dist/` に作る |
 | `finish <id>` | 完成を記録する。もう一度実行すると、未入力の値を追記できる |
-| `pack [windows\|macos\|all] [--check]` | 全部入りのインストーラーを `launcher/dist/` に作る。`--check` は、試すためだけにゲーム 000 も入れる |
+| `pack [windows\|macos\|all] [--unfinished] [--check]` | 全部入りのインストーラーを `launcher/dist/` に作る。`--unfinished` は、完成していないゲームも入れる。`--check` は、試すためだけにゲーム 000 も入れる |
 | `score` | 3 言語の `SCORES` と、README のゲーム一覧を作り直す |
 | `exec <id\|tool\|launcher> <コマンド>` | 固定した go や kompou を、そのフォルダで実行する |
 | `fmt <id\|tool\|launcher>` | Go のコードを、このリポジトリの書式に整える |

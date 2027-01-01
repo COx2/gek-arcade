@@ -14,7 +14,7 @@ new → make the game → build → finish → score
 4. `./arcade finish <id>`. Follow "Asking for finish" below.
 5. `./arcade score`. This updates `SCORES` and the lists of games in the READMEs, in all three languages.
 
-To share everything at once, run `./arcade pack`. Raise `version` in `launcher/app.json` before sharing each new pack, or Windows won't replace the installed one.
+To share everything at once, run `./arcade pack`. It takes only the completed games; `--unfinished` adds the others. Raise `version` in `launcher/app.json` before sharing each new pack, or Windows won't replace the installed one.
 
 ## Rules
 

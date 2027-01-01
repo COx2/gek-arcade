@@ -194,16 +194,19 @@ func (a *app) build(query string, rest []string) error {
 }
 
 // pack makes installers with the launcher and all completed games inside, for people who only want to play.
+// With --unfinished, the games that are not completed go in, too.
 func (a *app) pack(args []string) error {
-    target, check := "all", false
+    target, check, all := "all", false, false
     for _, arg := range args {
         switch arg {
         case "--check":
             check = true
+        case "--unfinished":
+            all = true
         case "windows", "macos", "all":
             target = arg
         default:
-            return fmt.Errorf("pack takes windows, macos or all, and --check, not %q", arg)
+            return fmt.Errorf("pack takes windows, macos or all, --unfinished and --check, not %q", arg)
         }
     }
     ids, err := cabinet.List(a.root)
@@ -216,14 +219,17 @@ func (a *app) pack(args []string) error {
         if err != nil && !errors.Is(err, fs.ErrNotExist) {
             return err
         }
-        if why := leaveOut(r, check); why != "" {
+        if why := leaveOut(r, check, all); why != "" {
             fmt.Printf("Leaving out %s: %s\n", id, why)
             continue
+        }
+        if why := leaveOut(r, check, false); why != "" {
+            fmt.Printf("Adding %s, which is not completed: %s\n", id, why)
         }
         command = append(command, cabinet.Dir(a.root, id))
     }
     if len(command) == 3 {
-        return errors.New("there are no completed games to pack yet. To only try the installers, add --check")
+        return errors.New("there are no completed games to pack yet. To pack the other games, too, add --unfinished")
     }
     dir := filepath.Join(a.root, "launcher")
     c := a.tools.Command(dir, "go", command...)
@@ -244,16 +250,20 @@ func (a *app) pack(args []string) error {
 }
 
 // leaveOut returns why a game doesn't go into the pack, or nothing if it does. r is nil without a record.
-func leaveOut(r *metrics.Record, check bool) string {
+// check lets the game for checking arcade in, and all the games that are not completed.
+func leaveOut(r *metrics.Record, check, all bool) string {
     switch {
     case r == nil:
+        if all {
+            return ""
+        }
         return "its start is not recorded"
     case r.Excluded != "":
         if check && r.Excluded == metrics.ForChecking {
             return ""
         }
         return "it isn't a game to share"
-    case r.Status() != metrics.Completed:
+    case r.Status() != metrics.Completed && !all:
         return metrics.StatusName(r.Status(), lang.En)
     }
     return ""

@@ -40,7 +40,7 @@
 | `run <id>` | 运行游戏 |
 | `build <id> [windows\|macos\|all]` | 在 `cabinets/<id>/dist/` 中生成安装包 |
 | `finish <id>` | 记录完成。再次运行可补充尚未填写的值 |
-| `pack [windows\|macos\|all] [--check]` | 在 `launcher/dist/` 中生成全部合一的安装包。`--check` 会加入游戏 000，仅供试用 |
+| `pack [windows\|macos\|all] [--unfinished] [--check]` | 在 `launcher/dist/` 中生成全部合一的安装包。`--unfinished` 会同时加入未完成的游戏。`--check` 会加入游戏 000，仅供试用 |
 | `score` | 重新生成三种语言的 `SCORES` 和 README 中的游戏列表 |
 | `exec <id\|tool\|launcher> <命令>` | 在该文件夹中运行固定版本的 go 或 kompou |
 | `fmt <id\|tool\|launcher>` | 按本仓库的格式整理 Go 代码 |
