@@ -3,8 +3,6 @@ package game
 import (
     "image/color"
     "strings"
-
-    "github.com/hajimehoshi/ebiten/v2/vector"
 )
 
 // The letters are single lines like those of a pen plotter. Each glyph is its width and its strokes, on a grid where
@@ -80,7 +78,8 @@ func textWidth(s string, size float32) float32 {
 func (c canvas) text(s string, x, y, size, align, weight float32, col color.Color) {
     x -= textWidth(s, size) * align
     u := size / 6
-    p := c.path()
+    var m mesh
+    m.begin(c)
     for _, r := range strings.ToLower(s) {
         if r == ' ' {
             x += 3.4 * u
@@ -94,19 +93,16 @@ func (c canvas) text(s string, x, y, size, align, weight float32, col color.Colo
                 points = append(points, [2]float32{x + number(a)*u, y + number(b)*u})
             }
             last := len(points) - 1
-            p.move(points[0][0], points[0][1])
-            for i := 1; i < last; i++ { // round corners
-                x1, y1 := p.at(points[i][0], points[i][1])
-                x2, y2 := p.at(points[i+1][0], points[i+1][1])
-                p.ArcTo(x1, y1, x2, y2, 0.95*u*c.scale)
+            m.to(points[0][0], points[0][1])
+            for i := 1; i < last; i++ {
+                m.corner(points[i-1], points[i], points[i+1], 0.95*u)
             }
-            p.line(points[last][0], points[last][1])
+            m.to(points[last][0], points[last][1])
+            m.stroke(weight, color.NRGBAModel.Convert(col).(color.NRGBA))
         }
         x += (g.width + between) * u
     }
-    vector.StrokePath(c.dst, &p.Path, &vector.StrokeOptions{
-        Width: weight * c.scale, LineCap: vector.LineCapRound, LineJoin: vector.LineJoinRound,
-    }, options(col))
+    m.draw()
 }
 
 // number reads the small numbers of the glyphs.

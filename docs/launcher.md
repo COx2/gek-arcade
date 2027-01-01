@@ -78,6 +78,7 @@ The games aren't changed for this. What a browser lacks is made up for around th
 | Files | Go's calls for files end up in `files.js`, and `saves.go` writes to the disk | A browser has no folders, so scores would be lost |
 | Access to the page | The page has an address of its own, `gek-arcade://app/` | Other programs can't reach it, as no port is open |
 | Protection of other files | `saves.go` opens only the folder of the game | A mistake in a game can't touch anything else |
+| Sound | `play.html` lets Ebitengine's audio driver ask for more sound earlier, with 43 ms left instead of 21 | The sound shares a thread with the picture, so one slow frame would make a gap |
 | Full screen | The Go program makes the window larger | The browser's own full screen ends at Esc, which games use themselves |
 | Keys of the launcher | `play.html` looks at each key before the game does | Ebitengine keeps every key for itself, even ⌘Q |
 
@@ -85,8 +86,8 @@ What differs between the systems is in `window_windows.go` and `window_darwin.go
 
 ### Limits of the WebView
 
-- WebAssembly runs a game on a single thread. While a computer player is thinking, the picture can stop.
-- Games run slower than as programs.
+- WebAssembly runs a game on a single thread. While a computer player is thinking, the picture and the sound can stop, unless the game takes short breaks for them, as RV-8 does.
+- Games run slower than as programs. Above all, drawing many paths of Ebitengine's `vector` in every frame takes long enough to break up the sound.
 - A game can't use what a browser doesn't have, such as other programs or the files of the user.
 - On macOS, leaving full screen with the green button can leave the bar above the game hidden. Press the key of the game for full screen once more, or go back to the list with ⌘[.
 

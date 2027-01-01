@@ -36,35 +36,12 @@ func (g *Game) Draw(screen *ebiten.Image) {
         drawBody(c)
     })
 
-    type controls struct {
-        set    settings
-        angles [4]float32
-        down   [5]bool
+    g.drawControls(g.view)
+    if loud > 0.01 { // a light that gets longer
+        g.lines.begin(g.view).line(5, color.NRGBA(orange), sideX+128.5, 624.5, sideX+128.5+float32(max(0, 64*loud-5)), 624.5)
+        g.lines.draw()
     }
-    now := controls{set: g.set}
-    for i, a := range g.knobAngle {
-        now.angles[i] = float32(math.Round(a*2000) / 2000) // so that it comes to rest
-    }
-    for i := range now.down {
-        now.down[i] = g.down(i)
-    }
-    g.controls.draw(screen, now, g.drawControls)
-    g.view.box(sideX+126, 622, float32(64*loud), 5, 2.5, orange)
-
-    type board struct {
-        state         rules.State
-        step, pointed int
-        last, tick    int
-        keyboard, may bool
-    }
-    at := board{g.state, step, g.hover, g.last, 0, g.keyboard, g.mayChoose()}
-    if g.keyboard {
-        at.pointed = g.cursor
-    }
-    if g.moving() {
-        at.tick = g.tick
-    }
-    g.board.draw(screen, at, func(c canvas) { g.drawBoard(c, step) })
+    g.drawBoard(g.view, step)
     g.drawDisplay(screen, step, loud)
 }
 
@@ -73,16 +50,6 @@ func (g *Game) down(key int) bool { return g.pressedAt[key] > 0 && g.tick-g.pres
 
 // mayChoose reports whether a person can put down a disc now.
 func (g *Game) mayChoose() bool { return g.human() && !g.busy() && !g.over }
-
-// moving reports whether any disc on the board is landing or turning over.
-func (g *Game) moving() bool {
-    for i := range 64 {
-        if g.tick <= max(g.dropAt[i]+dropTicks, g.flipAt[i]+flipTicks) {
-            return true
-        }
-    }
-    return false
-}
 
 // drawBody draws everything that doesn't move.
 func drawBody(c canvas) {
@@ -163,71 +130,81 @@ func padCorner(square int) (x, y float32) {
 }
 
 func (g *Game) drawBoard(c canvas, step int) {
+    p := &g.parts
+    // What is the same on every pad is painted around 0, 0, and then put on each of them
+    for i := range p.lights {
+        p.lights[i].make(c, -7, -7, 14, 14, 0, func(c canvas) {
+            if i == 0 {
+                c.dot(0, 0, 2.8, rgb(0xcfcec8))
+                return
+            }
+            c.dot(0, 0, 6, alpha(orange, 0.25))
+            c.dot(0, 0, 2.8, orange)
+        })
+    }
+    p.move.make(c, -5, -5, 10, 10, 0, func(c canvas) { c.dot(0, 0, 4, orange) })
+    p.last.make(c, -5, -5, 10, 10, 0, func(c canvas) { c.dot(0, 0, 3.4, orange) })
+    p.ring.make(c, -30, -30, 60, 60, 0, func(c canvas) {
+        c.path().box(-28, -28, 56, 56, 28).stroke(1.6, alpha(orange, 0.8))
+    })
+    for side := range p.discs {
+        p.discs[side].make(c, -32, -32, 64, 64, 0, func(c canvas) {
+            drawDisc(c.oval, 0, 0, 1, 1, rules.Side(side))
+        })
+    }
+
     for i := range 8 { // a light over each column of the sequencer
-        x := boardX + float32(i*pitch) + padSize/2
-        col := rgb(0xcfcec8)
+        light := &p.lights[0]
         if i == step {
-            c.dot(x, 90, 6, alpha(orange, 0.25))
-            col = orange
+            light = &p.lights[1]
         }
-        c.dot(x, 90, 2.8, col)
+        light.stamp(c, boardX+float32(i*pitch)+padSize/2, 90, 1)
     }
 
     var moves uint64
     if g.mayChoose() {
         moves = g.state.Moves()
     }
-    rings := c.path()
     for i := range 64 {
         x, y := padCorner(i)
         mx, my := x+padSize/2, y+padSize/2
         side, ok := g.state.Board.At(i)
         pointed := i == g.hover && !g.keyboard || i == g.cursor && g.keyboard
         if has(moves, i) {
-            col := coal
-            if g.state.Turn == rules.White {
-                col = chalk
-            }
             if pointed {
-                c.box(x+1, y+1.5, padSize-2, padSize-3, 8, light)
-                c.dot(mx, my, 25, alpha(col, 0.45))
+                hover := &p.hover[g.state.Turn]
+                hover.make(c, 0, 0, padSize, padSize, 0, func(c canvas) {
+                    col := coal
+                    if g.state.Turn == rules.White {
+                        col = chalk
+                    }
+                    c.box(1, 1.5, padSize-2, padSize-3, 8, light)
+                    c.dot(padSize/2, padSize/2, 25, alpha(col, 0.45))
+                })
+                hover.stamp(c, x, y, 1)
             }
-            c.dot(mx, my, 4, orange)
+            p.move.stamp(c, mx, my, 1)
         }
         if ok {
             if g.tick > max(g.dropAt[i]+dropTicks, g.flipAt[i]+flipTicks) {
-                g.restingDisc(c, mx, my, side)
+                p.discs[side].stamp(c, mx, my, 1)
                 if i == g.last {
-                    c.dot(mx, my, 3.4, orange)
+                    p.last.stamp(c, mx, my, 1)
                 }
             } else {
                 g.disc(c, i, mx, my, side)
             }
             if i%8 == step {
-                rings.box(mx-28, my-28, 56, 56, 28)
+                p.ring.stamp(c, mx, my, 1)
             }
         }
         if g.keyboard && i == g.cursor {
-            c.path().box(x+3, y+3, padSize-6, padSize-7, 7).stroke(2, orange)
+            p.cursor.make(c, 0, 0, padSize, padSize, 0, func(c canvas) {
+                c.path().box(3, 3, padSize-6, padSize-7, 7).stroke(2, orange)
+            })
+            p.cursor.stamp(c, x, y, 1)
         }
     }
-    rings.stroke(1.6, alpha(orange, 0.8))
-}
-
-// restingDisc draws a disc that doesn't move from a picture, which is much faster than drawing its shapes again.
-func (g *Game) restingDisc(c canvas, x, y float32, side rules.Side) {
-    const room = 32 // from the middle to the edge of the picture
-    if g.discScale != c.scale {
-        g.discScale = c.scale
-        for s := range g.discPicture {
-            size := int(2*room*c.scale) + 1
-            g.discPicture[s] = ebiten.NewImage(size, size)
-            drawDisc(canvas{g.discPicture[s], c.scale, 0, 0}, room, room, 1, 1, rules.Side(s))
-        }
-    }
-    var op ebiten.DrawImageOptions
-    op.GeoM.Translate(math.Round(float64(c.x+(x-room)*c.scale)), math.Round(float64(c.y+(y-room)*c.scale)))
-    c.dst.DrawImage(g.discPicture[side], &op)
 }
 
 // disc draws a disc that may be landing or turning over.
@@ -248,62 +225,86 @@ func (g *Game) disc(c canvas, square int, x, y float32, side rules.Side) {
             size = 1 + 0.12*float32(math.Sin(math.Pi*float64(t)/flipTicks))
         }
     }
-    drawDisc(c, x, y, size, squash, side)
+    oval := func(x, y, rx, ry float32, col color.Color) { g.oval(c, x, y, rx, ry, col) }
+    drawDisc(oval, x, y, size, squash, side)
     if square == g.last {
-        c.oval(x, y, 3.4*squash, 3.4, orange)
+        oval(x, y, 3.4*squash, 3.4, orange)
     }
 }
 
-func drawDisc(c canvas, x, y, size, squash float32, side rules.Side) {
+// drawDisc draws a disc with the given way to draw an ellipse.
+func drawDisc(oval func(x, y, rx, ry float32, col color.Color), x, y, size, squash float32, side rules.Side) {
     const r = 25
     rx, ry := r*size*squash, r*size
     lift := 2 + 12*(size-1)
-    c.oval(x+lift*0.4, y+lift+1.5, rx+1.5, ry+1.5, alpha(shade, 0.18))
-    c.oval(x, y+lift, rx, ry, alpha(shade, 0.35))
+    oval(x+lift*0.4, y+lift+1.5, rx+1.5, ry+1.5, alpha(shade, 0.18))
+    oval(x, y+lift, rx, ry, alpha(shade, 0.35))
     edge, face, top := rgb(0x0f1112), rgb(0x2b2f32), rgb(0x24272a)
     if side == rules.White {
         edge, face, top = rgb(0xbdbcb6), chalk, rgb(0xf3f2ed)
     }
-    c.oval(x, y+1.5, rx, ry, edge)
-    c.oval(x, y-0.5, rx, ry, face)
-    c.oval(x, y, rx*0.72, ry*0.72, top)
+    oval(x, y+1.5, rx, ry, edge)
+    oval(x, y-0.5, rx, ry, face)
+    oval(x, y, rx*0.72, ry*0.72, top)
 }
 
 func (g *Game) drawControls(c canvas) {
     colors := [4]color.RGBA{sea, ochre, rgb(0xa9adaa), orange}
     for i := range knobs {
         x := float32(knobX + i*knobPitch)
-        col := colors[i]
-        c.dot(x, knobY+2, knobRadius, mix(col, shade, 0.45))
-        c.dot(x, knobY, knobRadius, mix(col, light, 0.3))
-        c.dot(x, knobY+0.8, knobRadius-1, col)
-        c.dot(x, knobY, knobRadius-9, mix(col, light, 0.16))
+        g.parts.knobs[i].draw(c, x-knobRadius-1, knobY-knobRadius-1, 2*knobRadius+2, 2*knobRadius+5, 0, func(c canvas) {
+            col := colors[i]
+            c.dot(x, knobY+2, knobRadius, mix(col, shade, 0.45))
+            c.dot(x, knobY, knobRadius, mix(col, light, 0.3))
+            c.dot(x, knobY+0.8, knobRadius-1, col)
+            c.dot(x, knobY, knobRadius-9, mix(col, light, 0.16))
+        })
         sin, cos := math.Sincos(g.knobAngle[i] * 2 * math.Pi)
         s, k := float32(sin), float32(cos)
-        c.line(3.4, chalk, x+s*13, knobY-k*13, x+s*27, knobY-k*27)
+        g.lines.begin(c).line(3.4, color.NRGBA(chalk), x+s*13, knobY-k*13, x+s*27, knobY-k*27)
+        g.lines.draw()
     }
 
-    labels := [5]string{"new", "undo", "", "loop", "full"}
-    labels[keySide] = []string{"black", "white", "both"}[g.set.Side]
-    for i, label := range labels {
+    for i := range g.parts.keys {
         x, y := float32(keyX+float64(i)*keyPitch), float32(keyY)
-        down := float32(0)
-        if g.down(i) {
-            down = 3
+        var look any = 0
+        switch i {
+        case keySide:
+            look = g.set.Side
+        case keyLoop:
+            look = g.set.Loop
         }
-        c.box(x-3, y-3, keyWidth+6, keyHigh+8, 12, rgb(0xc4c3bd))
-        c.box(x, y+4, keyWidth, keyHigh-2, 10, rgb(0xa09f99))
-        face, ink := light, coal
-        if i == keyNew {
-            face, ink = orange, chalk
+        for s := range 2 { // up and down
+            key := &g.parts.keys[i][s]
+            key.make(c, x-4, y-4, keyWidth+8, keyHigh+10, look, func(c canvas) { g.drawKey(c, i, x, y, s == 1) })
+            if g.down(i) == (s == 1) {
+                key.stamp(c, 0, 0, 1)
+            }
         }
-        c.box(x, y+down, keyWidth, keyHigh-3, 10, mix(face, light, 0.35))
-        c.box(x+1, y+down+1.5, keyWidth-2, keyHigh-5, 9, face)
-        g.keySign(c, i, x+keyWidth/2, y+down+22, ink)
-        c.text(label, x+keyWidth/2, y+down+43, 7.5, 0.5, 1.1, mix(ink, face, 0.25))
     }
-    if g.set.Loop {
-        c.dot(float32(keyX+float64(keyLoop)*keyPitch)+keyWidth-10, keyY+10, 2.8, orange)
+}
+
+func (g *Game) drawKey(c canvas, key int, x, y float32, pressed bool) {
+    label := [5]string{"new", "undo", "", "loop", "full"}[key]
+    if key == keySide {
+        label = []string{"black", "white", "both"}[g.set.Side]
+    }
+    down := float32(0)
+    if pressed {
+        down = 3
+    }
+    c.box(x-3, y-3, keyWidth+6, keyHigh+8, 12, rgb(0xc4c3bd))
+    c.box(x, y+4, keyWidth, keyHigh-2, 10, rgb(0xa09f99))
+    face, ink := light, coal
+    if key == keyNew {
+        face, ink = orange, chalk
+    }
+    c.box(x, y+down, keyWidth, keyHigh-3, 10, mix(face, light, 0.35))
+    c.box(x+1, y+down+1.5, keyWidth-2, keyHigh-5, 9, face)
+    g.keySign(c, key, x+keyWidth/2, y+down+22, ink)
+    c.text(label, x+keyWidth/2, y+down+43, 7.5, 0.5, 1.1, mix(ink, face, 0.25))
+    if key == keyLoop && g.set.Loop {
+        c.dot(x+keyWidth-10, y+10, 2.8, orange)
     }
 }
 

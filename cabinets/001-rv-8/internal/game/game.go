@@ -10,6 +10,8 @@ import (
     "math/rand/v2"
     "os"
     "path/filepath"
+    "runtime"
+    "time"
 
     "github.com/hajimehoshi/ebiten/v2"
 
@@ -95,9 +97,26 @@ type Game struct {
     message        string
     messageTill    int
 
-    body, controls, board, sky, town, line layer // what changes together is in one layer
-    discPicture                            [2]*ebiten.Image
-    discScale                              float32
+    body   layer
+    parts  parts
+    circle picture
+    lines  mesh
+}
+
+// parts are the pictures of what is drawn in every frame.
+type parts struct {
+    // the board and the controls
+    lights, discs, hover     [2]picture
+    move, last, ring, cursor picture
+    knobs                    [4]picture
+    keys                     [5][2]picture
+    // the display
+    night, top, star      picture
+    houses                [8]picture
+    windows               [64]picture
+    towers, ground, ferry picture
+    marks, scores, above  picture
+    page, bolt            picture // while you turn a knob
 }
 
 // New makes a game that saves its settings in dir and plays on the synthesizer.
@@ -207,6 +226,21 @@ func (g *Game) Update() error {
     return nil
 }
 
+// rest returns what the computer does between its thoughts. In a browser, everything runs on one thread, so it has to let
+// the picture and the sound go on every few milliseconds. Elsewhere it has a thread of its own, and nothing to do.
+func rest() func() {
+    if runtime.GOOS != "js" {
+        return nil
+    }
+    since := time.Now()
+    return func() {
+        if time.Since(since) > 4*time.Millisecond {
+            time.Sleep(time.Millisecond)
+            since = time.Now()
+        }
+    }
+}
+
 // think asks the computer in the background, and plays its move when it's ready.
 func (g *Game) think() {
     if g.answer == nil {
@@ -214,7 +248,7 @@ func (g *Game) think() {
         // Everything is handed over, because an undo or a new game can change it in the meantime
         answer, state, level := g.answer, g.state, rules.Level(g.set.Level)
         rnd := rand.New(rand.NewPCG(g.rnd.Uint64(), g.rnd.Uint64()))
-        go func() { answer <- rules.Choose(state, level, rnd) }()
+        go func() { answer <- rules.Choose(state, level, rnd, rest()) }()
     }
     if g.tick < g.askedAt+thinkTicks {
         return

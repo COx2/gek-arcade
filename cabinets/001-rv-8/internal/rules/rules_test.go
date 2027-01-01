@@ -43,7 +43,7 @@ func play(t *testing.T, black, white Level, seed uint64) State {
             s = s.Pass()
             continue
         }
-        square := Choose(s, [2]Level{black, white}[s.Turn], rnd)
+        square := Choose(s, [2]Level{black, white}[s.Turn], rnd, nil)
         if set>>square&1 == 0 {
             t.Fatalf("the computer chose %d, which isn't allowed", square)
         }
@@ -75,6 +75,21 @@ func TestHigherLevelsAreStronger(t *testing.T) {
     }
 }
 
+func TestRestsChangeNothing(t *testing.T) {
+    rests := 0
+    s := Start()
+    for range 12 {
+        want := Choose(s, Hard, rand.New(rand.NewPCG(5, 5)), nil)
+        if got := Choose(s, Hard, rand.New(rand.NewPCG(5, 5)), func() { rests++ }); got != want {
+            t.Fatalf("square %d, not %d", got, want)
+        }
+        s = s.Play(want)
+    }
+    if rests == 0 {
+        t.Error("it never took a rest")
+    }
+}
+
 func BenchmarkHard(b *testing.B) {
     rnd := rand.New(rand.NewPCG(1, 1))
     for b.Loop() {
@@ -83,9 +98,9 @@ func BenchmarkHard(b *testing.B) {
             if s.Moves() == 0 {
                 s = s.Pass()
             } else if s.Turn == Black {
-                s = s.Play(Choose(s, Hard, rnd))
+                s = s.Play(Choose(s, Hard, rnd, nil))
             } else {
-                s = s.Play(Choose(s, Easy, rnd))
+                s = s.Play(Choose(s, Easy, rnd, nil))
             }
         }
     }

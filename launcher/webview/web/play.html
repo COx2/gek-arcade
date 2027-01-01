@@ -22,6 +22,24 @@
     Element.prototype.requestFullscreen = async () => parent.fullScreen(true);
     document.exitFullscreen = async () => parent.fullScreen(false);
 
+    // Oto, which plays the sound of Ebitengine, asks the game for more only when 21 ms are left. One slow frame on the
+    // thread they share makes a gap then, so let it ask when 43 ms are left. If a later Oto has other code, nothing changes
+    const addModule = globalThis.AudioWorklet?.prototype.addModule;
+    if (addModule) AudioWorklet.prototype.addModule = async function (url, options) {
+        const code = await (await fetch(url)).text();
+        const late = "this.bufferSize_*this.channelCount_ / 2";
+        if (!code.includes(late)) {
+            console.warn("the sound keeps its small reserve");
+            return addModule.call(this, url, options);
+        }
+        const mine = URL.createObjectURL(new Blob([code.replace(late, "this.bufferSize_*this.channelCount_")], { type: "text/javascript" }));
+        try {
+            await addModule.call(this, mine, options);
+        } finally {
+            URL.revokeObjectURL(mine);
+        }
+    };
+
     const { id, exe, saves, changed, ended } = parent.game;
     const settings = "/settings/"; // the folder that os.UserConfigDir returns
     const own = settings + exe + "/";

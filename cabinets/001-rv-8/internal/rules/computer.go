@@ -15,8 +15,9 @@ const (
     Levels = 3
 )
 
-// Choose returns the square the computer plays. There has to be a move.
-func Choose(s State, level Level, rnd *rand.Rand) int {
+// Choose returns the square the computer plays. There has to be a move. If rest isn't nil, it's called again and again
+// while the computer thinks, so that other things can go on.
+func Choose(s State, level Level, rnd *rand.Rand, rest func()) int {
     mine, theirs := s.Board[s.Turn], s.Board[s.Turn.Other()]
     options := squares(moves(mine, theirs))
     rnd.Shuffle(len(options), func(i, j int) { options[i], options[j] = options[j], options[i] })
@@ -28,10 +29,11 @@ func Choose(s State, level Level, rnd *rand.Rand) int {
     if empty := 64 - bits.OnesCount64(mine|theirs); level == Hard && empty <= 13 {
         depth = empty + 2 // passes need a step, too
     }
+    t := thinker{rest: rest}
     best, alpha := options[0], -limit
     for _, square := range options {
         turned := flips(mine, theirs, square)
-        if v := -search(theirs&^turned, mine|turned|1<<square, depth, -limit, -alpha, false); v > alpha {
+        if v := -t.search(theirs&^turned, mine|turned|1<<square, depth, -limit, -alpha, false); v > alpha {
             best, alpha = square, v
         }
     }
@@ -50,8 +52,17 @@ const (
     win   = 1 << 20 // the value of a finished game, plus the difference in discs
 )
 
+// thinker looks at positions, and takes a rest after every few hundred.
+type thinker struct {
+    seen int
+    rest func()
+}
+
 // search returns how good the position is for the owner of mine, who is to move (negamax with alpha-beta cuts).
-func search(mine, theirs uint64, depth, alpha, beta int, passed bool) int {
+func (t *thinker) search(mine, theirs uint64, depth, alpha, beta int, passed bool) int {
+    if t.seen++; t.rest != nil && t.seen%256 == 0 {
+        t.rest()
+    }
     options := moves(mine, theirs)
     if options == 0 {
         if passed || moves(theirs, mine) == 0 {
@@ -64,7 +75,7 @@ func search(mine, theirs uint64, depth, alpha, beta int, passed bool) int {
             }
             return 0
         }
-        return -search(theirs, mine, depth, -beta, -alpha, true)
+        return -t.search(theirs, mine, depth, -beta, -alpha, true)
     }
     if depth <= 0 {
         return value(mine, theirs, options)
@@ -74,7 +85,7 @@ func search(mine, theirs uint64, depth, alpha, beta int, passed bool) int {
         for ; set != 0; set &= set - 1 {
             square := bits.TrailingZeros64(set)
             turned := flips(mine, theirs, square)
-            alpha = max(alpha, -search(theirs&^turned, mine|turned|1<<square, depth-1, -beta, -alpha, false))
+            alpha = max(alpha, -t.search(theirs&^turned, mine|turned|1<<square, depth-1, -beta, -alpha, false))
             if alpha >= beta {
                 return alpha
             }

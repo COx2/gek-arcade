@@ -2,8 +2,7 @@ package game
 
 import "github.com/hajimehoshi/ebiten/v2"
 
-// layer keeps a part of the picture until something in it changes. Every line and shape is a separate job for the
-// graphics card, so drawing all of them in every frame would be slow.
+// layer keeps a picture of the whole screen until something in it changes.
 type layer struct {
     image *ebiten.Image
     key   any
