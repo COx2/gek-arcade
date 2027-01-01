@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "000-template-check",
+  "stack": "gek-stack",
+  "excluded": "check",
+  "versions": {
+    "gek_stack": "fc2ee6f46006156697e01f9ad858dc933b8e187b",
+    "go": "1.27.5",
+    "kompou": "1.4.3"
+  },
+  "template_hash": "c187eb924e12858df0264bb4d8b8cbdc9e850a5d70375007c1d1df4fd4ddcfbe",
+  "started_at": "2027-01-01T14:43:10+09:00",
+  "playable_at": null,
+  "dist_at": "2027-01-01T14:43:29+09:00",
+  "finished_at": "2027-01-01T14:43:30+09:00",
+  "compile_failures": 0,
+  "builds": [
+    {
+      "at": "2027-01-01T14:43:23+09:00",
+      "on": "windows/amd64",
+      "target": "all",
+      "ok": true,
+      "seconds": 6.2,
+      "outputs": [
+        {
+          "file": "TemplateCheck-0.1.0-macos-universal.dmg",
+          "bytes": 9681134
+        },
+        {
+          "file": "TemplateCheck-0.1.0-macos-universal.pkg",
+          "bytes": 9726835
+        },
+        {
+          "file": "TemplateCheck-0.1.0-windows-x64-en.msi",
+          "bytes": 5713920
+        },
+        {
+          "file": "TemplateCheck-0.1.0-windows-x64-ja.msi",
+          "bytes": 5713920
+        },
+        {
+          "file": "Uninstall TemplateCheck-0.1.0-macos-universal.pkg",
+          "bytes": 8520
+        }
+      ]
+    }
+  ],
+  "startup_ms": [
+    549
+  ],
+  "manual": {
+    "ai_models": null,
+    "cut_scope": null,
+    "fun": null,
+    "installed": null,
+    "known_bugs": null,
+    "license_limits": null,
+    "os_blocked": null,
+    "outcome": "completed",
+    "players": null,
+    "recipients": null,
+    "replay_asked": null,
+    "replay_yes": null,
+    "size": null,
+    "strengths": null,
+    "stuck": null,
+    "verified_os": null,
+    "work_hours": null
+  }
+}

@@ -1,0 +1,61 @@
+# gek-arcade
+
+English | [日本語](CLAUDE.ja.md) | [简体中文](CLAUDE.zh-CN.md)
+
+A repository that gains one small game every Sunday, made with gek-stack (Go + Ebitengine + Kompou). Its purpose is to measure how well gek-stack works.
+
+## The weekly routine
+
+new → make the game → build → finish → score
+
+1. `./arcade new <name>` (`.\arcade.cmd` on Windows). The name uses lowercase letters, digits and `-`. This records the start time.
+2. Make the game. Run it with `./arcade run <id>` and test it with `./arcade exec <id> go test ./...`. Fill in `description` and `controls` in `cabinet.json` and the game's READMEs, in all three languages.
+3. `./arcade build <id>`. The first build writes an `upgradeCode` into `app.json`. Always commit it, and never change it afterwards.
+4. `./arcade finish <id>`. Follow "Asking for finish" below.
+5. `./arcade score`. This updates `SCORES` and the lists of games in the READMEs, in all three languages.
+
+## Rules
+
+- Always use go and kompou through arcade (`run`, `build`, `exec`). Calling them directly would use the system's versions and escape the measurements.
+- Don't change folders other than the game you were asked to work on.
+- Don't share code between games. If a game needs similar code, write it inside that game.
+- Keep each game small enough to finish in one day. If it won't be finished, cut the scope and record what was cut in `cut_scope`.
+- Don't edit `SCORES.md`, `SCORES.ja.md` or `SCORES.zh-CN.md` by hand. The same goes for the part between `games:start` and `games:end` in the READMEs.
+- Don't adjust anything to make the measurements look better. Keep failures and unfinished games in the records, too (`outcome=unfinished`). Don't rewrite the automatic values in `metrics/games/`.
+- Leave unknown values as null. Never fill them with 0 or a guess.
+- Don't record personal information, such as the names of testers.
+- Don't write amounts of money in files that go into git, commit messages or Issues. They belong only in `metrics/config.json` and `metrics/private/`.
+- Don't create a LICENSE file.
+
+## Style
+
+- Write comments in the code and messages on the screen in English.
+- Indent with spaces, not tabs. Go code follows gofmt, except that each tab is replaced with 4 spaces. Run `./arcade fmt <id|tool|launcher>` when you are done. Don't use gofmt or `go fmt`, because they bring the tabs back. `go.mod` may keep its tabs, because the go command writes it.
+- Documents are primarily in English (`README.md` and so on), with Japanese (`.ja.md`) and Chinese (`.zh-CN.md`) versions. When you change one, bring all three in line.
+
+## Asking for finish
+
+Run in a terminal, `finish` asks its questions interactively. When Claude records the values instead, it must always ask the author and never guess, and then pass the answers with `--set`.
+
+```sh
+./arcade finish 001 --set outcome=completed --set size=S --set work_hours=3.5 --set ai_models=<model> \
+  --set fun=4 --set "stuck=20:no sound" --set known_bugs=0 --set cut_scope=none
+```
+
+- Keep the questions within 5 minutes per game. Ask them together, and skip what the author doesn't know.
+- Use `none` for what is known to be nothing. For what is unknown, leave the key out (or use `null`).
+- `stuck` is "minutes until solved:what happened", and repeating it adds more items. When adding to it later, pass all the items you want to keep.
+- `finish` ends with a list of what hasn't been entered yet.
+- Add the values known only after sharing (`recipients`, `players` and so on) later with the same command. The time of completion doesn't change.
+- In `verified_os`, list only the OSes on which the author actually ran the game.
+
+## How it works
+
+- `arcade` / `arcade.cmd` + `tool/bootstrap.ps1`: only get the pinned Go, build `tool/` and call it. Everything else goes into `tool/` (Go, standard library only).
+- `toolchain.env`: pinned versions and hashes. Don't update it unless asked. After updating Go, check that `TEST_TELEMETRY_DIR` still works (an internal variable of Go, used to keep its statistics inside the repository).
+- `tool/internal/toolchain/env.go` makes the environment variables. `arcade` and `bootstrap.ps1` have the same settings for building `tool/`. Keep the three in line.
+- The tables in `tool/internal/metrics/fields.go` (values entered by hand) and `values.go` (metrics) decide what is recorded. The words of the report are in `words.go`, in three languages.
+- `launcher/`: only the list and the screen. The internal command `arcade play <id>` starts the game and writes `plays.jsonl`.
+- `cabinets/000-template-check/`: the unchanged template, for checking arcade itself. It isn't counted.
+- After changing `tool/` or `launcher/`, make sure `./arcade exec tool go test ./...` and `./arcade exec launcher go test ./...` pass.
+- Write `tool/bootstrap.ps1` in ASCII only, because Windows PowerShell 5.1 garbles other characters.

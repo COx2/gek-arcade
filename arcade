@@ -1,0 +1,72 @@
+#!/bin/sh
+# Entry point for macOS, and for Git Bash on Windows (elsewhere on Windows, use arcade.cmd).
+# Gets the pinned Go on first use, builds tool/ and hands over to it.
+# The system's go and kompou are never used, and nothing outside this folder is changed.
+set -eu
+
+root=$(cd "$(dirname "$0")" && pwd -P)
+toolchain="$root/.toolchain"
+
+fail() {
+  printf 'arcade: %s\n' "$*" >&2
+  exit 1
+}
+pin() {
+  value=$(sed -n "s/^$1=//p" "$root/toolchain.env" | tr -d '\r')
+  [ -n "$value" ] || fail "toolchain.env has no $1"
+  printf '%s' "$value"
+}
+
+if [ "${1:-}" = clean ]; then
+  rm -rf "$toolchain"
+  echo "Removed .toolchain"
+  exit 0
+fi
+
+case $(uname -s) in
+  Darwin) ;;
+  MINGW* | MSYS* | CYGWIN*) # not through arcade.cmd, because cmd breaks some quoted arguments on the way
+    "$SYSTEMROOT/System32/WindowsPowerShell/v1.0/powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass \
+      -File "$(cygpath -w "$root/tool/bootstrap.ps1")" || exit 1
+    exec "$toolchain/bin/arcade.exe" "$@"
+    ;;
+  *) fail "only macOS and Windows are supported" ;;
+esac
+
+go_version=$(pin GO_VERSION)
+goroot="$toolchain/go-$go_version"
+# The folder only gets this name after the checksum and the unpacking went well.
+if [ ! -d "$goroot" ]; then
+  case $(uname -m) in
+    arm64) arch=arm64 expected=$(pin GO_SHA256_DARWIN_ARM64) ;;
+    x86_64) arch=amd64 expected=$(pin GO_SHA256_DARWIN_AMD64) ;;
+    *) fail "no Go for the CPU $(uname -m)" ;;
+  esac
+  file="go$go_version.darwin-$arch.tar.gz"
+  mkdir -p "$toolchain/tmp"
+  stage=$(mktemp -d "$toolchain/tmp/go.XXXXXX")
+  trap 'rm -rf "$stage"' EXIT
+  trap 'exit 1' HUP INT TERM
+  echo "Downloading $file" >&2
+  curl -fL --proto '=https' --progress-bar -o "$stage/$file" "https://go.dev/dl/$file" || fail "cannot download $file"
+  actual=$(shasum -a 256 "$stage/$file" | cut -d' ' -f1)
+  [ "$actual" = "$expected" ] || fail "SHA-256 of $file is $actual, but toolchain.env says $expected"
+  tar -xzf "$stage/$file" -C "$stage" || fail "cannot unpack $file"
+  [ -x "$stage/go/bin/go" ] || fail "$file has no go/bin/go"
+  mv "$stage/go" "$goroot"
+  rm -rf "$stage"
+  trap - EXIT HUP INT TERM
+fi
+
+# The same settings as Env in tool/internal/toolchain/env.go.
+(
+  for name in $(env | sed -n 's/^\(GO[A-Z0-9_]*\)=.*/\1/p'); do unset "$name"; done
+  mkdir -p "$toolchain/tmp"
+  export GOROOT="$goroot" GOTOOLCHAIN=local GOENV=off GOWORK=off GOFLAGS=-modcacherw CGO_ENABLED=0
+  export GOPATH="$toolchain/gopath" GOMODCACHE="$toolchain/gopath/pkg/mod" GOCACHE="$toolchain/gocache"
+  export TEST_TELEMETRY_DIR="$toolchain/telemetry" TMPDIR="$toolchain/tmp"
+  cd "$root/tool"
+  "$goroot/bin/go" build -buildvcs=false -o "$toolchain/bin/arcade" .
+) || fail "cannot build tool/"
+
+exec "$toolchain/bin/arcade" "$@"

@@ -1,0 +1,8 @@
+# Downloaded tools and caches
+/.toolchain/
+# The log of plays (plays.jsonl) and the saved data of games started from arcade
+/.local/
+# Amounts of money (this repository is public)
+/metrics/config.json
+/metrics/private/
+.DS_Store

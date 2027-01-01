@@ -1,0 +1,12 @@
+{
+  "description": {
+    "en": "The unchanged template, for checking arcade itself. Run on the ring, avoid the spikes and collect the stars.",
+    "ja": "template のままの動作確認用。輪の上を走って、トゲをよけながら星を集める。",
+    "zh-CN": "未经改动的 template，用于验证 arcade 本身。在圆环上奔跑，躲开尖刺，收集星星。"
+  },
+  "controls": {
+    "en": "Space or click to switch between the inside and the outside",
+    "ja": "スペースキーかクリックで、内側と外側を切り替える",
+    "zh-CN": "按空格键或点击鼠标，在内侧和外侧之间切换"
+  }
+}

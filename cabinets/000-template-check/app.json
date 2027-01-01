@@ -1,0 +1,8 @@
+{
+  "name": "Template Check",
+  "exe": "TemplateCheck",
+  "version": "0.1.0",
+  "maker": "COx2",
+  "identifier": "io.github.cox2.template-check",
+  "upgradeCode": "{3F6B8A46-E45F-4057-984F-C0E9CA8DB445}"
+}

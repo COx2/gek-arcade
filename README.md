@@ -1,2 +1,64 @@
 # gek-arcade
-A tiny arcade of Sunday-made games, built with gek-stack.
+
+English | [日本語](README.ja.md) | [简体中文](README.zh-CN.md)
+
+A tiny arcade of Sunday-made games, built with [gek-stack](https://github.com/COx2/gek-stack).
+
+One small game joins the arcade every Sunday. It's also an experiment: how easily and cheaply can gek-stack (Go + Ebitengine + Kompou) get a game into people's hands? The results are in [SCORES](SCORES.md).
+
+## Games
+
+<!-- games:start -->
+
+None yet. Look forward to the first Sunday.
+
+<!-- games:end -->
+
+## Play
+
+You don't need to install Go or Kompou first. The first run downloads fixed versions of them into `.toolchain/` (about 1 GB). Any Go or Kompou on your system is left unused, and your PATH and shell settings stay as they are.
+
+```sh
+./arcade          # macOS
+.\arcade.cmd      # Windows (both PowerShell and Command Prompt)
+```
+
+When the launcher opens, choose a game with ↑↓ and press Enter. When and how long you played is kept only in `.local/plays.jsonl` on your computer, and is never sent anywhere. Saved data, such as best scores, goes into `.local/`, too, so it's separate from that of an installed game.
+
+## Make
+
+| Command | What it does |
+| --- | --- |
+| `setup` | Only gets the tools ready |
+| `new <name>` | Makes the next game and records its start |
+| `start <id>` | Records the start (not needed after `new`) |
+| `run <id>` | Runs the game |
+| `build <id> [windows\|macos\|all]` | Makes the installers in `cabinets/<id>/dist/` |
+| `finish <id>` | Records the completion. Run it again to add values that were still unknown |
+| `score` | Rebuilds `SCORES` and the lists of games in the READMEs, in all three languages |
+| `exec <id\|tool\|launcher> <command>` | Runs the pinned go or kompou in that folder |
+| `fmt <id\|tool\|launcher>` | Formats the Go code in the style of this repository |
+| `clean` | Deletes `.toolchain/` |
+
+The weekly routine and the rules for the records are in [CLAUDE.md](CLAUDE.md). The format for games made with other stacks is in [metrics/baselines/README.md](metrics/baselines/README.md).
+
+### Money
+
+This repository is public, so amounts of money stay out of git. To calculate costs, copy `metrics/config.example.json` to `metrics/config.json` and fill in the hourly rate (`hourly_rate`), the yearly fixed cost (`annual_fixed_cost`) and the number of games to divide it by (`fixed_cost_divisor`). The report with amounts is `metrics/private/SCORES.md`. `metrics/config.json`, `metrics/private/` and `.local/` exist only on your computer, so back them up if you need them.
+
+## Where it has been tested
+
+| OS | Status |
+| --- | --- |
+| Windows 11 (x64) | Tested |
+| Windows (ARM64) | Not tested |
+| macOS (Apple silicon and Intel) | **Not tested**. Measuring the startup time isn't supported, either |
+
+## Terms of use
+
+**No license is granted for this repository.**
+
+- The code is public for viewing only. You may not use, modify or redistribute it.
+- You are free to play the games with the installers that the author distributes.
+- Third-party code and assets are covered by their own licenses.
+- Pull requests are not accepted. Feedback and bug reports are welcome in Issues.
