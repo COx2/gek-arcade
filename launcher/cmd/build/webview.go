@@ -10,7 +10,7 @@ import (
 
 const (
     webviewDir = "webview"
-    webFolder  = staging + "windows/web/"
+    webFolder  = staging + "web/" // copied to where each launcher looks for it
 )
 
 // webGame is one entry of games.json, the list that the page of the launcher shows.
@@ -23,13 +23,13 @@ type webGame struct {
     Controls    map[string]string `json:"controls"`
 }
 
-// buildWebview makes the launcher in webview/ with all games compiled to WebAssembly, and its installers for Windows.
-func buildWebview(games []string) error {
+// buildWebview makes the launcher in webview/ with all games compiled to WebAssembly, and its installers.
+func buildWebview(windows, macos bool, games []string) error {
     app, err := loadApp(webviewDir + "/app.json")
     if err != nil {
         return err
     }
-    programs := []program{{webviewDir, [][2]string{{"windows", "amd64"}}}}
+    programs := []program{{webviewDir, desktop}}
     for _, dir := range games {
         programs = append(programs, program{dir, [][2]string{{"js", "wasm"}}})
     }
@@ -38,7 +38,15 @@ func buildWebview(games []string) error {
     }
 
     fmt.Println("== The launcher and the games as WebAssembly")
-    steps := []func() error{func() error { return windowsExe(app, webviewDir) }, func() error { return copyPage() }}
+    steps := []func() error{copyPage}
+    if windows {
+        steps = append(steps, func() error { return windowsExe(app, webviewDir) })
+    }
+    if macos {
+        for _, arch := range []string{"amd64", "arm64"} {
+            steps = append(steps, func() error { return compile(webviewDir, "darwin", arch, app.Exe, "") })
+        }
+    }
     list := []webGame{}
     for _, dir := range games {
         g, err := loadWebGame(dir)
@@ -61,7 +69,20 @@ func buildWebview(games []string) error {
     if err := write(webFolder+"games.json", append(b, '\n'), 0o644); err != nil {
         return err
     }
-    return installers(app, webviewDir+"/installer/installer.ts", true, false)
+    if windows {
+        if err := os.CopyFS(staging+"windows/web", os.DirFS(webFolder)); err != nil {
+            return err
+        }
+    }
+    if macos { // the page has to be there before the .app is signed
+        if err := os.CopyFS(bundle(app)+"/Contents/Resources/web", os.DirFS(webFolder)); err != nil {
+            return err
+        }
+        if err := macApp(app); err != nil {
+            return err
+        }
+    }
+    return installers(app, webviewDir+"/installer/installer.ts", windows, macos)
 }
 
 // copyPage collects the files of the page that don't depend on the games.

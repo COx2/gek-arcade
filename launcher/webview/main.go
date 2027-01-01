@@ -1,5 +1,5 @@
 // webview is the launcher that plays all games inside its own window: a web page in the WebView of the system, with the games
-// compiled to WebAssembly. It's made by arcade pack --webview, which puts the folder web next to the program:
+// compiled to WebAssembly. It's made by arcade pack --webview, which puts the folder web next to the program, or into the Resources of the .app on macOS:
 //
 //    index.html, play.html, files.js    from the folder web here
 //    wasm_exec.js                       from Go
@@ -13,6 +13,7 @@ import (
     "log"
     "os"
     "path/filepath"
+    "runtime"
 
     "github.com/crgimenes/glaze"
 )
@@ -20,15 +21,35 @@ import (
 //go:embed app.json
 var appJSON []byte
 
+// The window has to be made on the first thread of the program on macOS, and the main function stays there only with this.
+func init() { runtime.LockOSThread() }
+
 func main() {
-    var app struct{ Name string }
+    var app struct{ Name, Exe string }
     if err := json.Unmarshal(appJSON, &app); err != nil {
         log.Fatal(err)
     }
     if err := run(app.Name); err != nil {
+        if base, e := os.UserConfigDir(); e == nil {
+            dir := filepath.Join(base, app.Exe)
+            if os.MkdirAll(dir, 0o755) == nil {
+                _ = os.WriteFile(filepath.Join(dir, "error.log"), []byte(err.Error()+"\n"), 0o644)
+            }
+        }
         report(app.Name, err)
         log.Fatal(err)
     }
+}
+
+// webFolder returns the folder of the page, as cmd/build lays it out around the program.
+func webFolder(exe, goos string) string {
+    if real, err := filepath.EvalSymlinks(exe); err == nil {
+        exe = real
+    }
+    if goos == "darwin" { // GEK Arcade WebView.app/Contents/MacOS/GekArcadeWebView
+        return filepath.Join(filepath.Dir(filepath.Dir(exe)), "Resources", "web")
+    }
+    return filepath.Join(filepath.Dir(exe), "web")
 }
 
 func run(title string) error {
@@ -36,7 +57,7 @@ func run(title string) error {
     if err != nil {
         return err
     }
-    web, err := os.OpenRoot(filepath.Join(filepath.Dir(exe), "web"))
+    web, err := os.OpenRoot(webFolder(exe, runtime.GOOS))
     if err != nil {
         return err
     }
@@ -53,8 +74,7 @@ func run(title string) error {
     // The page comes from a scheme of its own, so no port is open to other programs
     w, err := glaze.NewWithOptions(glaze.Options{SchemeHandlers: map[string]glaze.SchemeHandler{scheme: serve(web.FS())}})
     if err != nil {
-        return fmt.Errorf("%w\n\nThe launcher needs the Microsoft Edge WebView2 Runtime. You can get it from\n"+
-            "https://developer.microsoft.com/microsoft-edge/webview2/", err)
+        return fmt.Errorf("%w%s", err, startHint)
     }
     defer w.Destroy()
     full := fullscreen{window: uintptr(w.Window())}
@@ -67,6 +87,9 @@ func run(title string) error {
         if err := w.Bind(name, f); err != nil {
             return err
         }
+    }
+    if err := addMenu(title, w); err != nil {
+        return err
     }
     w.SetTitle(title)
     width, height := windowSize(uintptr(w.Window()))

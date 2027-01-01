@@ -29,7 +29,7 @@ Go も Kompou も、先に入れておく必要はありません。初回だけ
 
 - **ゲーム 1 本**: `./arcade build <id>` が `cabinets/<id>/installer/` から作ります。
 - **全部入り**: `./arcade pack` が、ランチャーと完成したゲームすべてを 1 つのインストーラーにまとめます。定義は `launcher/installer/` にあります。プレイの記録は残しません。ゲームの保存データは、単体で入れたときと同じ場所に入ります。
-- **1 つのウィンドウで遊ぶ全部入り**（Windows のみ）: `./arcade pack --webview` が、別のランチャーを `launcher/webview/installer/` から作ります。ゲームを WebAssembly にコンパイルし、ランチャーのウィンドウの中で動かします。Windows 10 と 11 にふつう入っている WebView2 ランタイムを使います。ほかのインストーラーの版より動作は遅く、コンピューターが手を考えている間、画面が少し止まることがあります。保存データの場所は上と同じです。
+- **1 つのウィンドウで遊ぶ全部入り**: `./arcade pack --webview` が、別のランチャーを `launcher/webview/installer/` から作ります。ゲームを WebAssembly にコンパイルし、ランチャーのウィンドウの中で動かします。表示には OS の WebView を使います。Windows では、10 と 11 にふつう入っている WebView2 ランタイム、macOS では標準の WebKit です。ほかのインストーラーの版より動作は遅く、コンピューターが手を考えている間、画面が少し止まることがあります。保存データの場所は上と同じです。
 
 ## 作る
 
@@ -41,7 +41,7 @@ Go も Kompou も、先に入れておく必要はありません。初回だけ
 | `run <id>` | ゲームを動かす |
 | `build <id> [windows\|macos\|all]` | インストーラーを `cabinets/<id>/dist/` に作る |
 | `finish <id>` | 完成を記録する。もう一度実行すると、未入力の値を追記できる |
-| `pack [windows\|macos\|all] [--webview] [--unfinished] [--check]` | 全部入りのインストーラーを `launcher/dist/` に作る。`--webview` は、代わりに 1 つのウィンドウで遊ぶ版を作る（Windows のみ）。`--unfinished` は、完成していないゲームも入れる。`--check` は、試すためだけにゲーム 000 も入れる |
+| `pack [windows\|macos\|all] [--webview] [--unfinished] [--check]` | 全部入りのインストーラーを `launcher/dist/` に作る。`--webview` は、代わりに 1 つのウィンドウで遊ぶ版を作る。`--unfinished` は、完成していないゲームも入れる。`--check` は、試すためだけにゲーム 000 も入れる |
 | `score` | 3 言語の `SCORES` と、README のゲーム一覧を作り直す |
 | `exec <id\|tool\|launcher> <コマンド>` | 固定した go や kompou を、そのフォルダで実行する |
 | `fmt <id\|tool\|launcher>` | Go のコードを、このリポジトリの書式に整える |

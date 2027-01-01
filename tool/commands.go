@@ -188,14 +188,14 @@ func (a *app) build(id, target string) error {
 
 // packOptions are the arguments of pack.
 type packOptions struct {
-    target     string // windows, macos or all, or webview for the launcher with the games as WebAssembly
+    target     string // windows, macos or all
+    webview    bool   // makes the launcher that plays the games as WebAssembly in one window
     check      bool   // adds the game for checking arcade
     unfinished bool   // adds the games that are not completed
 }
 
 func readPackOptions(args []string) (packOptions, error) {
-    o := packOptions{}
-    webview := false
+    o := packOptions{target: "all"}
     for _, arg := range args {
         switch arg {
         case "--check":
@@ -203,20 +203,12 @@ func readPackOptions(args []string) (packOptions, error) {
         case "--unfinished":
             o.unfinished = true
         case "--webview":
-            webview = true
+            o.webview = true
         case "windows", "macos", "all":
             o.target = arg
         default:
             return o, fmt.Errorf("pack takes windows, macos or all, --webview, --unfinished and --check, not %q", arg)
         }
-    }
-    switch {
-    case webview && o.target != "" && o.target != "windows":
-        return o, fmt.Errorf("pack --webview is only for windows for now, not %s", o.target)
-    case webview:
-        o.target = "webview"
-    case o.target == "":
-        o.target = "all"
     }
     return o, nil
 }
@@ -228,7 +220,7 @@ func (a *app) pack(o packOptions) error {
     if err != nil {
         return err
     }
-    command := []string{"run", "./cmd/build", o.target}
+    var games []string
     for _, id := range ids {
         r, err := a.store.Load(id)
         if err != nil && !errors.Is(err, fs.ErrNotExist) {
@@ -241,13 +233,17 @@ func (a *app) pack(o packOptions) error {
         if why := leaveOut(r, o.check, false); why != "" {
             fmt.Printf("Adding %s, which is not completed: %s\n", id, why)
         }
-        command = append(command, cabinet.Dir(a.root, id))
+        games = append(games, cabinet.Dir(a.root, id))
     }
-    if len(command) == 3 {
+    if len(games) == 0 {
         return errors.New("there are no completed games to pack yet. To pack the other games, too, add --unfinished")
     }
     dir := filepath.Join(a.root, "launcher")
-    c := a.tools.Command(dir, "go", command...)
+    command := []string{"run", "./cmd/build", o.target}
+    if o.webview {
+        command = append(command, "--webview")
+    }
+    c := a.tools.Command(dir, "go", append(command, games...)...)
     c.Stdout, c.Stderr = os.Stdout, os.Stderr
     started := time.Now()
     if err := c.Run(); err != nil {

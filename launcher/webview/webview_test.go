@@ -75,6 +75,16 @@ func TestSavesStayInTheirFolder(t *testing.T) {
     }
 }
 
+func TestWebFolder(t *testing.T) {
+    exe := filepath.Join("x", "GEK Arcade WebView.app", "Contents", "MacOS", "GekArcadeWebView")
+    if got := webFolder(exe, "darwin"); got != filepath.Join("x", "GEK Arcade WebView.app", "Contents", "Resources", "web") {
+        t.Error(got)
+    }
+    if got := webFolder(filepath.Join("x", "GekArcadeWebView.exe"), "windows"); got != filepath.Join("x", "web") {
+        t.Error(got)
+    }
+}
+
 func TestFit(t *testing.T) {
     if w, h := fit(1.5, 3840, 2100); w != 1920 || h != 1140 {
         t.Error(w, h)

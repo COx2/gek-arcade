@@ -16,7 +16,7 @@ new → 制作 → build → finish → score
 4. `./arcade finish <id>`。按照下文“finish 的提问方式”进行。
 5. `./arcade score`。更新三种语言的 `SCORES` 和 README 中的游戏列表。
 
-要一次分发全部游戏时，运行 `./arcade pack`。默认只包含已完成的游戏，加上 `--unfinished` 则包含其余游戏。加上 `--webview` 则改为生成把游戏编译成 WebAssembly、在一个窗口内游玩的启动器（仅限 Windows）。每次分发新版本之前，都要提高 `launcher/app.json`（`--webview` 时为 `launcher/webview/app.json`）中的 `version`，否则 Windows 不会替换已安装的版本。
+要一次分发全部游戏时，运行 `./arcade pack`。默认只包含已完成的游戏，加上 `--unfinished` 则包含其余游戏。加上 `--webview` 则改为生成把游戏编译成 WebAssembly、在一个窗口内游玩的启动器。每次分发新版本之前，都要提高 `launcher/app.json`（`--webview` 时为 `launcher/webview/app.json`）中的 `version`，否则 Windows 不会替换已安装的版本。
 
 ## 规则
 
@@ -64,7 +64,7 @@ new → 制作 → build → finish → score
 - `launcher/`：只负责列表和画面。由 arcade 启动时，运行的是源代码中的游戏，由内部命令 `arcade play <id>` 启动游戏并写入 `plays.jsonl`。通过全部合一的安装包安装时，它启动自己 `games` 文件夹中的成品，不做任何记录。
 - 每个游戏在 `cabinets/<id>/installer/` 中有自己的 Kompou 项目，全部合一的安装包则使用 `launcher/installer/` 和 `launcher/webview/installer/` 中的项目。它们的 `upgradeCode` 各不相同，因此可以同时安装。`launcher/app.json` 和 `launcher/webview/app.json` 中的 `upgradeCode` 同样不要更改。
 - `launcher/cmd/build` 会从源代码重新编译游戏，不改动游戏的文件夹和记录。全部合一的安装包不计入测量。启动器的字体及其许可证文本位于 `launcher/fonts/`，更换时两者要一起替换。
-- `launcher/webview/`：`pack --webview` 的启动器。`main.go` 用 glaze 打开窗口，并显示旁边 `web` 文件夹中的内容。每个游戏在一个框架（`web/play.html`）中运行，`web/files.js` 向游戏提供文件，`saves.go` 把它们保存在与单独安装的游戏相同的位置。游戏本身不为此做任何更改，因此如果游戏使用了浏览器没有的功能，也要在这里检查。
+- `launcher/webview/`：`pack --webview` 的启动器。`main.go` 用 glaze 打开窗口，并显示旁边 `web` 文件夹（macOS 上位于 `Contents/Resources` 中）中的内容。各系统的差异在 `window_*.go` 中。每个游戏在一个框架（`web/play.html`）中运行，`web/files.js` 向游戏提供文件，`saves.go` 把它们保存在与单独安装的游戏相同的位置。游戏本身不为此做任何更改，因此如果游戏使用了浏览器没有的功能，也要在这里检查。
 - `cabinets/000-template-check/`：未经改动的 template，用于验证 arcade 本身，不计入统计。
 - 更改 `tool/` 或 `launcher/` 后，要确保 `./arcade exec tool go test ./...` 和 `./arcade exec launcher go test ./...` 通过。
 - `docs/images/pipeline*.svg` 是构建系统的全貌图。流程有变化时，三份都要更新。

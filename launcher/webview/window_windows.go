@@ -3,8 +3,13 @@ package main
 import (
     "unsafe"
 
+    "github.com/crgimenes/glaze"
     "golang.org/x/sys/windows"
 )
+
+// startHint says what may be missing if the window can't open.
+const startHint = "\n\nThe launcher needs the Microsoft Edge WebView2 Runtime. You can get it from\n" +
+    "https://developer.microsoft.com/microsoft-edge/webview2/"
 
 var (
     user32             = windows.NewLazySystemDLL("user32.dll")
@@ -85,6 +90,9 @@ func windowSize(window uintptr) (width, height int) {
     }
     return fit(scale, int(work.right-work.left), int(work.bottom-work.top))
 }
+
+// addMenu does nothing: a window on Windows needs no menu bar.
+func addMenu(string, glaze.WebView) error { return nil }
 
 // report shows why the launcher can't start, because a program with a window has no standard error output.
 func report(title string, err error) {

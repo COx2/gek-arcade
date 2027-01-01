@@ -1,9 +1,9 @@
 // build makes the launcher with all games inside, and its installers, for Windows and macOS. It runs on both of them.
 // It comes from the build of gek-stack's template, with a step for the games. Start it with arcade pack:
 //
-//    build <windows|macos|all|webview> <folder of a game>...
+//    build <windows|macos|all> [--webview] <folder of a game>...
 //
-// webview makes the other launcher, the one in webview/ that plays the games as WebAssembly in one window. It's only for Windows.
+// --webview makes the other launcher, the one in webview/ that plays the games as WebAssembly in one window.
 //
 // It needs Go and kompou. The name and the version of the launcher are in app.json, and those of the other one in webview/app.json.
 //
@@ -39,20 +39,19 @@ const (
 
 func main() {
     log.SetFlags(0)
-    if len(os.Args) < 3 || !slices.Contains([]string{"windows", "macos", "all", "webview"}, os.Args[1]) {
-        log.Fatal("usage: build <windows|macos|all|webview> <folder of a game>...")
+    args := os.Args[1:]
+    start := build
+    if len(args) > 1 && args[1] == "--webview" {
+        start = buildWebview
+        args = slices.Delete(args, 1, 2)
+    }
+    if len(args) < 2 || !slices.Contains([]string{"windows", "macos", "all"}, args[0]) {
+        log.Fatal("usage: build <windows|macos|all> [--webview] <folder of a game>...")
     }
     if err := check(); err != nil {
         log.Fatal(err)
     }
-    what, games := os.Args[1], os.Args[2:]
-    var err error
-    if what == "webview" {
-        err = buildWebview(games)
-    } else {
-        err = build(what != "macos", what != "windows", games)
-    }
-    if err != nil {
+    if err := start(args[0] != "macos", args[0] != "windows", args[1:]); err != nil {
         log.Fatal(err)
     }
     fmt.Println("All done! Have a look in dist/")

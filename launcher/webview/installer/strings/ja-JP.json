@@ -3,7 +3,8 @@
   "strings": {
     "Description": "日曜日に作った小さなゲームを 1 つのウィンドウで遊べるランチャー",
     "Downgrade": "新しいバージョンの [ProductName] がすでにインストールされています。",
-    "Launch": "ランチャーを今すぐ起動する"
+    "Launch": "ランチャーを今すぐ起動する",
+    "Conclusion": "pages/ja/conclusion.txt"
   },
   "ui": {
     "FolderDescription": "変更する場合は「変更」を選んでください。"

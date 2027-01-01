@@ -44,14 +44,14 @@ func TestPackOptions(t *testing.T) {
     }{
         {"", packOptions{target: "all"}},
         {"macos --unfinished", packOptions{target: "macos", unfinished: true}},
-        {"--webview", packOptions{target: "webview"}},
-        {"--webview windows --check --unfinished", packOptions{target: "webview", check: true, unfinished: true}},
+        {"--webview", packOptions{target: "all", webview: true}},
+        {"--webview macos --check --unfinished", packOptions{target: "macos", webview: true, check: true, unfinished: true}},
     } {
         if got, err := readPackOptions(strings.Fields(c.args)); err != nil || got != c.want {
             t.Errorf("%q: %+v, %v", c.args, got, err)
         }
     }
-    for _, args := range []string{"--webview macos", "all --webview", "webview", "linux"} {
+    for _, args := range []string{"webview", "linux", "--webviews"} {
         if got, err := readPackOptions(strings.Fields(args)); err == nil {
             t.Errorf("no error for %q: %+v", args, got)
         }

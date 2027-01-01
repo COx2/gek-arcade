@@ -1,14 +1,23 @@
-import { defineProduct, importDirectory, loc, shortcutComponent } from "kompou";
+import { defineProduct, importDirectory, loc, shortcutComponent, target } from "kompou";
 import app from "../app.json";
 
-// The definition of the installers of the launcher that plays the games in a WebView. It's only for Windows.
-// The name and the version are in app.json, and the texts on the screen are in strings/.
+// The definition of the installers of the launcher that plays the games in a WebView. The .msi, the .pkg and the .dmg all
+// come from this one file.
+// The name and the version are in app.json, and the texts on the screen are in strings/ and pages/.
 // Start it with arcade pack --webview: cmd/build first puts the launcher and its folder web into build/staging/.
 
 const staging = "../../build/staging";
 
-// The page, and the games as WebAssembly. The launcher looks for them in the folder web next to it.
-const web = importDirectory(`${staging}/windows/web`, { directory: "WEBFOLDER", feature: "Main", prefix: "Web" });
+const mac = target() !== "msi";
+
+const bundle = mac
+  ? importDirectory(`${staging}/macos/${app.name}.app`, { directory: "INSTALLFOLDER", feature: "Main", prefix: "App" })
+  : undefined;
+
+// The page, and the games as WebAssembly. The launcher looks for them in the folder web next to it. On macOS they are inside the .app.
+const web = mac
+  ? undefined
+  : importDirectory(`${staging}/windows/web`, { directory: "WEBFOLDER", feature: "Main", prefix: "Web" });
 
 const shortcut = (directory: "ProgramMenuFolder" | "DesktopFolder") =>
   shortcutComponent({
@@ -29,33 +38,47 @@ export default defineProduct({
     scope: "perMachine",
   },
   majorUpgrade: { downgradeErrorMessage: loc("Downgrade") },
-  icons: { "game.ico": `${staging}/icon.ico` },
+  icons: mac ? {} : { "game.ico": `${staging}/icon.ico` },
   arp: { icon: "game.ico", comments: loc("Description") },
   directories: {
-    INSTALLFOLDER: { parent: "ProgramFiles64Folder", name: app.name },
-    WEBFOLDER: { parent: "INSTALLFOLDER", name: "web" },
-    ...web.directories,
+    INSTALLFOLDER: mac
+      ? { parent: "MacApplicationsFolder", name: `${app.name}.app` }
+      : { parent: "ProgramFiles64Folder", name: app.name },
+    ...(bundle ? bundle.directories : {}),
+    ...(web ? { WEBFOLDER: { parent: "INSTALLFOLDER", name: "web" }, ...web.directories } : {}),
   },
   features: {
     Main: { title: app.name, description: loc("Description"), allowAbsent: false },
   },
-  components: {
-    Launcher: {
-      directory: "INSTALLFOLDER",
-      feature: "Main",
-      file: { source: `${staging}/windows/${app.exe}.exe`, id: "LauncherExe" },
-    },
-    Licenses: {
-      directory: "INSTALLFOLDER",
-      feature: "Main",
-      file: { source: `${staging}/THIRD_PARTY_LICENSES.txt`, id: "LicensesTxt" },
-    },
-    StartMenu: shortcut("ProgramMenuFolder"),
-    Desktop: shortcut("DesktopFolder"),
-    ...web.components,
-  },
+  components: bundle
+    ? bundle.components
+    : {
+        Launcher: {
+          directory: "INSTALLFOLDER",
+          feature: "Main",
+          file: { source: `${staging}/windows/${app.exe}.exe`, id: "LauncherExe" },
+        },
+        Licenses: {
+          directory: "INSTALLFOLDER",
+          feature: "Main",
+          file: { source: `${staging}/THIRD_PARTY_LICENSES.txt`, id: "LicensesTxt" },
+        },
+        StartMenu: shortcut("ProgramMenuFolder"),
+        Desktop: shortcut("DesktopFolder"),
+        ...(web ? web.components : {}),
+      },
   ui: {
     dialogs: "folder",
     launch: { file: "LauncherExe", text: loc("Launch") },
+  },
+  macos: {
+    pkg: {
+      identifier: app.identifier,
+      hostArchitectures: ["arm64", "x86_64"],
+      minimumSystemVersion: "13.0",
+      cultures: ["en-US", "ja-JP"],
+      conclusion: loc("Conclusion"),
+    },
+    dmg: { volumeName: app.name },
   },
 });

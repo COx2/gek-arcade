@@ -16,7 +16,7 @@ new → 制作 → build → finish → score
 4. `./arcade finish <id>`。下の「finish の聞き方」に従う。
 5. `./arcade score`。3 言語の `SCORES` と README のゲーム一覧が更新される。
 
-全部まとめて渡すときは `./arcade pack`。入るのは完成したゲームだけで、`--unfinished` を付けると残りも入る。`--webview` を付けると、代わりに、ゲームを WebAssembly にして 1 つのウィンドウで遊ぶランチャーを作る（Windows のみ）。新しい版を渡す前に、毎回 `launcher/app.json`（`--webview` では `launcher/webview/app.json`）の `version` を上げる。上げないと、Windows ではインストール済みの版が置き換わらない。
+全部まとめて渡すときは `./arcade pack`。入るのは完成したゲームだけで、`--unfinished` を付けると残りも入る。`--webview` を付けると、代わりに、ゲームを WebAssembly にして 1 つのウィンドウで遊ぶランチャーを作る。新しい版を渡す前に、毎回 `launcher/app.json`（`--webview` では `launcher/webview/app.json`）の `version` を上げる。上げないと、Windows ではインストール済みの版が置き換わらない。
 
 ## 守ること
 
@@ -64,7 +64,7 @@ new → 制作 → build → finish → score
 - `launcher/`: 一覧と画面だけ。arcade から起動したときはソースのゲームを遊ぶ。起動と `plays.jsonl` への記録は、内部用の `arcade play <id>` がする。全部入りで入れたときは、自分の `games` フォルダにある完成品を起動し、何も記録しない。
 - Kompou プロジェクトは、ゲームごとに `cabinets/<id>/installer/`、全部入り用に `launcher/installer/` と `launcher/webview/installer/` と分かれている。`upgradeCode` も別なので、すべて同時にインストールできる。`launcher/app.json` と `launcher/webview/app.json` の `upgradeCode` も変えない。
 - `launcher/cmd/build` は、ゲームをソースからコンパイルし直す。ゲームのフォルダや記録には触れない。全部入りは計測の対象外。ランチャーのフォントとそのライセンス文は `launcher/fonts/` にある。変えるときは両方を差し替える。
-- `launcher/webview/`: `pack --webview` のランチャー。`main.go` が glaze でウィンドウを開き、隣の `web` フォルダの中身を表示する。ゲームは 1 本ずつフレーム（`web/play.html`）の中で動く。`web/files.js` がゲームにファイルを見せ、`saves.go` がそれを、単体で入れたゲームと同じ場所に保存する。このためにゲーム側は変えないので、ブラウザにない機能を使うゲームは、こちらでも動作を確かめる。
+- `launcher/webview/`: `pack --webview` のランチャー。`main.go` が glaze でウィンドウを開き、隣の `web` フォルダ（macOS では `Contents/Resources` の中）の中身を表示する。OS ごとの違いは `window_*.go` にある。ゲームは 1 本ずつフレーム（`web/play.html`）の中で動く。`web/files.js` がゲームにファイルを見せ、`saves.go` がそれを、単体で入れたゲームと同じ場所に保存する。このためにゲーム側は変えないので、ブラウザにない機能を使うゲームは、こちらでも動作を確かめる。
 - `cabinets/000-template-check/`: template のままの動作確認用。集計しない。
 - `tool/` や `launcher/` を変えたら、`./arcade exec tool go test ./...` と `./arcade exec launcher go test ./...` を通す。
 - `docs/images/pipeline*.svg` は、ビルドシステムの全体図。流れを変えたら、3 つとも更新する。

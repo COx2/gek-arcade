@@ -28,7 +28,7 @@ const usage = `Usage: arcade [command]     (arcade.cmd on Windows)
                         record the completion. Run it again to add values that were unknown
   pack [windows|macos|all] [--webview] [--unfinished] [--check]
                         make the installers of the launcher with all completed games, in launcher/dist/
-                        --webview makes another launcher instead, which plays the games as WebAssembly in one window (only windows)
+                        --webview makes another launcher instead, which plays the games as WebAssembly in one window
                         --unfinished adds the games that are not completed, too
                         --check adds the game for checking arcade itself, to try the installers
   score                 rebuild SCORES and the lists of games in the READMEs

@@ -3,6 +3,7 @@
   "strings": {
     "Description": "Small Sunday-made games in one window",
     "Downgrade": "A newer version of [ProductName] is already installed.",
-    "Launch": "Open the arcade now"
+    "Launch": "Open the arcade now",
+    "Conclusion": "pages/en/conclusion.txt"
   }
 }

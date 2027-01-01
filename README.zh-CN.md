@@ -29,7 +29,7 @@
 
 - **单个游戏**：`./arcade build <id>` 根据 `cabinets/<id>/installer/` 生成。
 - **全部合一**：`./arcade pack` 把启动器和所有已完成的游戏放进一个安装包，定义位于 `launcher/installer/`。它不记录游玩情况。游戏的存档位置与单独安装时相同。
-- **在一个窗口内游玩的全部合一**（仅限 Windows）：`./arcade pack --webview` 根据 `launcher/webview/installer/` 生成另一个启动器。它把游戏编译成 WebAssembly，并在启动器自己的窗口中运行，使用 Windows 10 和 11 通常自带的 WebView2 运行时。运行速度比其他安装包的版本慢，电脑玩家思考时画面可能会短暂停顿。存档位置与上面相同。
+- **在一个窗口内游玩的全部合一**：`./arcade pack --webview` 根据 `launcher/webview/installer/` 生成另一个启动器。它把游戏编译成 WebAssembly，并在启动器自己的窗口中运行，使用系统的 WebView：Windows 上是 10 和 11 通常自带的 WebView2 运行时，macOS 上是自带的 WebKit。运行速度比其他安装包的版本慢，电脑玩家思考时画面可能会短暂停顿。存档位置与上面相同。
 
 ## 制作
 
@@ -41,7 +41,7 @@
 | `run <id>` | 运行游戏 |
 | `build <id> [windows\|macos\|all]` | 在 `cabinets/<id>/dist/` 中生成安装包 |
 | `finish <id>` | 记录完成。再次运行可补充尚未填写的值 |
-| `pack [windows\|macos\|all] [--webview] [--unfinished] [--check]` | 在 `launcher/dist/` 中生成全部合一的安装包。`--webview` 则改为生成在一个窗口内游玩的版本（仅限 Windows）。`--unfinished` 会同时加入未完成的游戏。`--check` 会加入游戏 000，仅供试用 |
+| `pack [windows\|macos\|all] [--webview] [--unfinished] [--check]` | 在 `launcher/dist/` 中生成全部合一的安装包。`--webview` 则改为生成在一个窗口内游玩的版本。`--unfinished` 会同时加入未完成的游戏。`--check` 会加入游戏 000，仅供试用 |
 | `score` | 重新生成三种语言的 `SCORES` 和 README 中的游戏列表 |
 | `exec <id\|tool\|launcher> <命令>` | 在该文件夹中运行固定版本的 go 或 kompou |
 | `fmt <id\|tool\|launcher>` | 按本仓库的格式整理 Go 代码 |
