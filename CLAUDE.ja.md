@@ -68,4 +68,5 @@ new → 制作 → build → finish → score
 - `cabinets/000-template-check/`: template のままの動作確認用。集計しない。
 - `tool/` や `launcher/` を変えたら、`./arcade exec tool go test ./...` と `./arcade exec launcher go test ./...` を通す。
 - `docs/images/pipeline*.svg` は、ビルドシステムの全体図。流れを変えたら、3 つとも更新する。
+- `docs/launcher*.md` と `docs/images/launcher-*.svg` は、ランチャーの作り方と動きの説明。ランチャーや `launcher/cmd/build` を変えたら、こちらも合わせて直す。
 - `tool/bootstrap.ps1` は ASCII だけで書く（Windows PowerShell 5.1 が文字化けするため）。

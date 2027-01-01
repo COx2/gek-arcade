@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 972" width="1000" height="972" role="img" aria-label="ランチャーのシステムアーキテクチャの 2 つの部分。1: arcade から起動すると、ソースのゲームを遊び、すべてを .local/ に残す。pack で入れた版は、各ゲームを別のプログラムとして起動する。pack --webview で入れた版は、ランチャーのウィンドウの中でゲームを動かす。インストールした版はどちらも、ユーザーの設定フォルダに保存する。2: WebView 版では、Go のプログラムがページを配り、データを保存し、ウィンドウを操作する。index.html が一覧を表示し、play.html がフレームの中でゲームを 1 本動かす。" font-family="system-ui,-apple-system,'Hiragino Sans','Yu Gothic UI','Noto Sans JP',sans-serif">
+<style>
+svg{--d-bg:#fff;--d-ink:#15181b;--d-muted:#5c6166;--d-plain:#ebebe9;--d-mid:#cfd0ce;--d-go:#00add8;--d-ebi:#db5620;--d-kom:#1a47b8;--d-on:#15181b;--d-onk:#fff}
+@media(prefers-color-scheme:dark){svg{--d-bg:#121416;--d-ink:#f1f1ef;--d-muted:#a6a9ac;--d-plain:#26292c;--d-mid:#3d4145;--d-kom:#3361d8}}
+</style>
+<rect width="1000" height="972" fill="var(--d-bg)"/>
+<text x="20" y="38" font-size="22" font-weight="700" fill="var(--d-ink)">ランチャーのシステムアーキテクチャ</text>
+<rect x="20" y="54" width="14" height="14" fill="var(--d-go)"/>
+<text x="41" y="66" font-size="13" fill="var(--d-muted)">Go</text>
+<rect x="82" y="54" width="14" height="14" fill="var(--d-ebi)"/>
+<text x="103" y="66" font-size="13" fill="var(--d-muted)">Ebitengine</text>
+<rect x="202" y="54" width="14" height="14" fill="var(--d-plain)"/>
+<text x="223" y="66" font-size="13" fill="var(--d-muted)">それ以外</text>
+<rect x="301.75" y="54.75" width="12.5" height="12.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="322" y="66" font-size="13" fill="var(--d-muted)">git に入らない</text>
+<text x="20" y="108" font-size="18" font-weight="700" fill="var(--d-ink)">1. 3 通りの遊び方</text>
+<text x="20" y="134" font-size="13" fill="var(--d-muted)">起動元</text>
+<text x="267" y="134" font-size="13" fill="var(--d-muted)">ランチャー</text>
+<text x="514" y="134" font-size="13" fill="var(--d-muted)">ゲーム</text>
+<text x="761" y="134" font-size="13" fill="var(--d-muted)">保存データ</text>
+<rect x="20" y="146" width="219" height="86" fill="var(--d-go)"/>
+<text x="30" y="170" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">arcade</text>
+<text x="30" y="191" font-size="13" fill="var(--d-on)">ランチャーをソースから</text>
+<text x="30" y="209" font-size="13" fill="var(--d-on)">ビルドする</text>
+<rect x="267" y="146" width="219" height="86" fill="var(--d-ebi)"/>
+<text x="277" y="170" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">launcher/</text>
+<text x="277" y="191" font-size="13" fill="var(--d-on)">cabinets/ を一覧にする</text>
+<rect x="514" y="146" width="219" height="86" fill="var(--d-ebi)"/>
+<text x="524" y="170" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">arcade play &lt;id&gt;</text>
+<text x="524" y="191" font-size="13" fill="var(--d-on)">コンパイルして、別の</text>
+<text x="524" y="209" font-size="13" fill="var(--d-on)">プロセスで動かす</text>
+<rect x="761.75" y="146.75" width="217.5" height="84.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="771" y="170" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">.local/</text>
+<text x="771" y="191" font-size="13" fill="var(--d-ink)">userdata/&lt;id&gt;/ と、プレイの</text>
+<text x="771" y="209" font-size="13" fill="var(--d-ink)">記録 plays.jsonl</text>
+<path d="M241 189H262" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M265 189l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M488 189H509" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M512 189l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M735 189H756" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M759 189l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="20" y="246" width="219" height="86" fill="var(--d-plain)"/>
+<text x="30" y="270" font-size="14" font-weight="700" fill="var(--d-ink)">ショートカット、.app</text>
+<text x="30" y="291" font-size="13" fill="var(--d-ink)">arcade pack で</text>
+<text x="30" y="309" font-size="13" fill="var(--d-ink)">入れた版</text>
+<rect x="267" y="246" width="219" height="86" fill="var(--d-ebi)"/>
+<text x="277" y="270" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">GekArcade</text>
+<text x="277" y="291" font-size="13" fill="var(--d-on)">games フォルダを一覧にする</text>
+<rect x="514" y="246" width="219" height="86" fill="var(--d-ebi)"/>
+<text x="524" y="270" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">games/&lt;ID&gt;/</text>
+<text x="524" y="291" font-size="13" fill="var(--d-on)">完成したプログラムを、</text>
+<text x="524" y="309" font-size="13" fill="var(--d-on)">別のプロセスで動かす</text>
+<rect x="761.75" y="246.75" width="217.5" height="84.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="771" y="270" font-size="14" font-weight="700" fill="var(--d-ink)">設定フォルダ</text>
+<text x="771" y="291" font-size="13" fill="var(--d-ink)">&lt;exe&gt;/。ゲームを単体で</text>
+<text x="771" y="309" font-size="13" fill="var(--d-ink)">入れたときと同じ</text>
+<path d="M241 289H262" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M265 289l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M488 289H509" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M512 289l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M735 289H756" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M759 289l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="20" y="346" width="219" height="86" fill="var(--d-plain)"/>
+<text x="30" y="370" font-size="14" font-weight="700" fill="var(--d-ink)">ショートカット、.app</text>
+<text x="30" y="391" font-size="13" fill="var(--d-ink)">arcade pack --webview で</text>
+<text x="30" y="409" font-size="13" fill="var(--d-ink)">入れた版</text>
+<rect x="267" y="346" width="219" height="86" fill="var(--d-go)"/>
+<text x="277" y="370" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">GekArcadeWebView</text>
+<text x="277" y="391" font-size="13" fill="var(--d-on)">games.json を一覧にする</text>
+<rect x="514" y="346" width="219" height="86" fill="var(--d-ebi)"/>
+<text x="524" y="370" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">games/&lt;ID&gt;.wasm</text>
+<text x="524" y="391" font-size="13" fill="var(--d-on)">WebAssembly。ランチャーの</text>
+<text x="524" y="409" font-size="13" fill="var(--d-on)">ウィンドウの中で動く</text>
+<rect x="761.75" y="346.75" width="217.5" height="84.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="771" y="370" font-size="14" font-weight="700" fill="var(--d-ink)">設定フォルダ</text>
+<text x="771" y="391" font-size="13" fill="var(--d-ink)">&lt;exe&gt;/。上と同じ場所</text>
+<path d="M241 389H262" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M265 389l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M488 389H509" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M512 389l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M735 389H756" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M759 389l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<text x="20" y="478" font-size="18" font-weight="700" fill="var(--d-ink)">2. WebView 版の中身</text>
+<text x="20" y="499" font-size="13" fill="var(--d-muted)">Go のプログラムとページのやり取りは、間に示した 3 つだけ。ポートは開かない。</text>
+<rect x="20" y="512" width="270" height="440" fill="var(--d-mid)"/>
+<text x="32" y="536" font-size="13" font-weight="700" fill="var(--d-ink)">Go のプログラム（launcher/webview/）</text>
+<rect x="32" y="550" width="246" height="90" fill="var(--d-go)"/>
+<text x="42" y="574" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">main.go</text>
+<text x="42" y="595" font-size="13" fill="var(--d-on)">glaze でウィンドウを開き、</text>
+<text x="42" y="613" font-size="13" fill="var(--d-on)">下の各部分をつなぐ</text>
+<rect x="32" y="650" width="246" height="90" fill="var(--d-go)"/>
+<text x="42" y="674" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">serve.go</text>
+<text x="42" y="695" font-size="13" fill="var(--d-on)">web/ の中のファイルだけを</text>
+<text x="42" y="713" font-size="13" fill="var(--d-on)">ページに渡す</text>
+<rect x="32" y="750" width="246" height="90" fill="var(--d-go)"/>
+<text x="42" y="774" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">saves.go</text>
+<text x="42" y="795" font-size="13" fill="var(--d-on)">各ゲームを、自分の設定</text>
+<text x="42" y="813" font-size="13" fill="var(--d-on)">フォルダの中に限る</text>
+<rect x="32" y="850" width="246" height="90" fill="var(--d-go)"/>
+<text x="42" y="874" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">window_*.go</text>
+<text x="42" y="895" font-size="13" fill="var(--d-on)">大きさ、全画面、メニュー</text>
+<text x="42" y="913" font-size="13" fill="var(--d-on)">バー、エラーの表示</text>
+<rect x="510" y="512" width="470" height="440" fill="var(--d-mid)"/>
+<text x="522" y="536" font-size="13" font-weight="700" fill="var(--d-ink)">WebView2（Windows）か WebKit（macOS）</text>
+<rect x="522" y="550" width="446" height="390" fill="var(--d-plain)"/>
+<text x="532" y="574" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">index.html</text>
+<text x="532" y="595" font-size="13" fill="var(--d-ink)">一覧、ゲームの上のバー、ランチャーのキー。</text>
+<text x="532" y="613" font-size="13" fill="var(--d-ink)">保存データと全画面の要求を Go に取り次ぐ。</text>
+<rect x="534" y="640" width="422" height="288" fill="var(--d-bg)"/>
+<text x="544" y="664" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">play.html</text>
+<text x="544" y="685" font-size="13" fill="var(--d-ink)">ゲーム 1 本のフレーム。終わると取り除く。</text>
+<rect x="546" y="716" width="126" height="110" fill="var(--d-plain)"/>
+<text x="556" y="740" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">files.js</text>
+<text x="556" y="761" font-size="13" fill="var(--d-ink)">ゲームから見</text>
+<text x="556" y="779" font-size="13" fill="var(--d-ink)">えるファイル。</text>
+<text x="556" y="797" font-size="13" fill="var(--d-ink)">メモリに置く</text>
+<rect x="682" y="716" width="126" height="110" fill="var(--d-go)"/>
+<text x="692" y="740" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">wasm_exec.js</text>
+<text x="692" y="761" font-size="13" fill="var(--d-on)">Go とブラウ</text>
+<text x="692" y="779" font-size="13" fill="var(--d-on)">ザをつなぐ</text>
+<text x="692" y="797" font-size="13" fill="var(--d-on)">Go 付属品</text>
+<rect x="818" y="716" width="126" height="110" fill="var(--d-ebi)"/>
+<text x="828" y="740" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">&lt;ID&gt;.wasm</text>
+<text x="828" y="761" font-size="13" fill="var(--d-on)">ゲーム本体。</text>
+<text x="828" y="779" font-size="13" fill="var(--d-on)">ソースは</text>
+<text x="828" y="797" font-size="13" fill="var(--d-on)">変えない</text>
+<text x="546" y="858" font-size="13" fill="var(--d-muted)">ゲームが書いたファイルを閉じると、files.js が</text>
+<text x="546" y="876" font-size="13" fill="var(--d-muted)">index.html に渡し、saves.go が書き込む。</text>
+<path d="M280 695H515" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M520 695l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<text x="400" y="685" font-size="13" font-weight="700" text-anchor="middle" fill="var(--d-ink)">ページとゲーム</text>
+<text x="400" y="715" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" text-anchor="middle" fill="var(--d-muted)">gek-arcade://app/…</text>
+<path d="M285 795H515" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M520 795l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M280 795l8 -4.5v9Z" fill="var(--d-ink)"/>
+<text x="400" y="785" font-size="13" font-weight="700" text-anchor="middle" fill="var(--d-ink)">保存データ</text>
+<text x="400" y="815" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" text-anchor="middle" fill="var(--d-muted)">loadSaves</text>
+<text x="400" y="831" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" text-anchor="middle" fill="var(--d-muted)">writeSave</text>
+<text x="400" y="847" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" text-anchor="middle" fill="var(--d-muted)">removeSave</text>
+<path d="M285 895H515" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M520 895l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M280 895l8 -4.5v9Z" fill="var(--d-ink)"/>
+<text x="400" y="885" font-size="13" font-weight="700" text-anchor="middle" fill="var(--d-ink)">ウィンドウ</text>
+<text x="400" y="915" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" text-anchor="middle" fill="var(--d-muted)">setFullscreen</text>
+<text x="400" y="931" font-size="12" text-anchor="middle" fill="var(--d-muted)">メニューバー（macOS）</text>
+<path d="M816 771H810" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M680 771H674" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+</svg>

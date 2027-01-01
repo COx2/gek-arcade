@@ -53,6 +53,8 @@
 
 ![gek-arcade 的构建系统：准备工具、从 new 到 score 的每周流程、build 的内部、全部合一的安装包、启动器](docs/images/pipeline.zh-CN.svg)
 
+启动器的构建方式和内部原理见 [docs/launcher.zh-CN.md](docs/launcher.zh-CN.md)。
+
 ### 金额设置
 
 本仓库是公开的，因此金额不会进入 git。如需计算，请将 `metrics/config.example.json` 复制为 `metrics/config.json`，并填写时薪（`hourly_rate`）、年度固定成本（`annual_fixed_cost`）和用于分摊固定成本的游戏数量（`fixed_cost_divisor`）。包含金额的报告位于 `metrics/private/SCORES.zh-CN.md`。`metrics/config.json`、`metrics/private/` 和 `.local/` 只存在于本机，如有需要请自行备份。

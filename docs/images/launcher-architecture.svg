@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 972" width="1000" height="972" role="img" aria-label="The system architecture of the launchers in two parts. 1: started by arcade, the launcher plays the sources and keeps everything in .local/. Installed from pack, it starts each game as a program of its own. Installed from pack --webview, the games run inside the window of the launcher. Both installed ones keep saved data in the user's settings folder. 2: in the launcher with the WebView, a Go program serves the page, keeps saved data and controls the window. index.html shows the list, and play.html runs one game in a frame." font-family="system-ui,-apple-system,'Segoe UI',sans-serif">
+<style>
+svg{--d-bg:#fff;--d-ink:#15181b;--d-muted:#5c6166;--d-plain:#ebebe9;--d-mid:#cfd0ce;--d-go:#00add8;--d-ebi:#db5620;--d-kom:#1a47b8;--d-on:#15181b;--d-onk:#fff}
+@media(prefers-color-scheme:dark){svg{--d-bg:#121416;--d-ink:#f1f1ef;--d-muted:#a6a9ac;--d-plain:#26292c;--d-mid:#3d4145;--d-kom:#3361d8}}
+</style>
+<rect width="1000" height="972" fill="var(--d-bg)"/>
+<text x="20" y="38" font-size="22" font-weight="700" fill="var(--d-ink)">The system architecture of the launchers</text>
+<rect x="20" y="54" width="14" height="14" fill="var(--d-go)"/>
+<text x="41" y="66" font-size="13" fill="var(--d-muted)">Go</text>
+<rect x="82" y="54" width="14" height="14" fill="var(--d-ebi)"/>
+<text x="103" y="66" font-size="13" fill="var(--d-muted)">Ebitengine</text>
+<rect x="202" y="54" width="14" height="14" fill="var(--d-plain)"/>
+<text x="223" y="66" font-size="13" fill="var(--d-muted)">Other</text>
+<rect x="286.75" y="54.75" width="12.5" height="12.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="307" y="66" font-size="13" fill="var(--d-muted)">Not in git</text>
+<text x="20" y="108" font-size="18" font-weight="700" fill="var(--d-ink)">1. Three ways to play</text>
+<text x="20" y="134" font-size="13" fill="var(--d-muted)">Started by</text>
+<text x="267" y="134" font-size="13" fill="var(--d-muted)">Launcher</text>
+<text x="514" y="134" font-size="13" fill="var(--d-muted)">Game</text>
+<text x="761" y="134" font-size="13" fill="var(--d-muted)">Saved data</text>
+<rect x="20" y="146" width="219" height="86" fill="var(--d-go)"/>
+<text x="30" y="170" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">arcade</text>
+<text x="30" y="191" font-size="13" fill="var(--d-on)">Builds the launcher</text>
+<text x="30" y="209" font-size="13" fill="var(--d-on)">from its sources</text>
+<rect x="267" y="146" width="219" height="86" fill="var(--d-ebi)"/>
+<text x="277" y="170" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">launcher/</text>
+<text x="277" y="191" font-size="13" fill="var(--d-on)">Lists cabinets/</text>
+<rect x="514" y="146" width="219" height="86" fill="var(--d-ebi)"/>
+<text x="524" y="170" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">arcade play &lt;id&gt;</text>
+<text x="524" y="191" font-size="13" fill="var(--d-on)">Compiles the game and runs</text>
+<text x="524" y="209" font-size="13" fill="var(--d-on)">it in a process of its own</text>
+<rect x="761.75" y="146.75" width="217.5" height="84.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="771" y="170" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">.local/</text>
+<text x="771" y="191" font-size="13" fill="var(--d-ink)">userdata/&lt;id&gt;/ and the log</text>
+<text x="771" y="209" font-size="13" fill="var(--d-ink)">of plays, plays.jsonl</text>
+<path d="M241 189H262" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M265 189l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M488 189H509" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M512 189l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M735 189H756" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M759 189l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="20" y="246" width="219" height="86" fill="var(--d-plain)"/>
+<text x="30" y="270" font-size="14" font-weight="700" fill="var(--d-ink)">Shortcut or .app</text>
+<text x="30" y="291" font-size="13" fill="var(--d-ink)">Installed from</text>
+<text x="30" y="309" font-size="13" fill="var(--d-ink)">arcade pack</text>
+<rect x="267" y="246" width="219" height="86" fill="var(--d-ebi)"/>
+<text x="277" y="270" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">GekArcade</text>
+<text x="277" y="291" font-size="13" fill="var(--d-on)">Lists the folder games</text>
+<rect x="514" y="246" width="219" height="86" fill="var(--d-ebi)"/>
+<text x="524" y="270" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">games/&lt;ID&gt;/</text>
+<text x="524" y="291" font-size="13" fill="var(--d-on)">A finished program, in</text>
+<text x="524" y="309" font-size="13" fill="var(--d-on)">a process of its own</text>
+<rect x="761.75" y="246.75" width="217.5" height="84.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="771" y="270" font-size="14" font-weight="700" fill="var(--d-ink)">Settings folder</text>
+<text x="771" y="291" font-size="13" fill="var(--d-ink)">&lt;exe&gt;/, as for the game</text>
+<text x="771" y="309" font-size="13" fill="var(--d-ink)">installed by itself</text>
+<path d="M241 289H262" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M265 289l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M488 289H509" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M512 289l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M735 289H756" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M759 289l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="20" y="346" width="219" height="86" fill="var(--d-plain)"/>
+<text x="30" y="370" font-size="14" font-weight="700" fill="var(--d-ink)">Shortcut or .app</text>
+<text x="30" y="391" font-size="13" fill="var(--d-ink)">Installed from</text>
+<text x="30" y="409" font-size="13" fill="var(--d-ink)">arcade pack --webview</text>
+<rect x="267" y="346" width="219" height="86" fill="var(--d-go)"/>
+<text x="277" y="370" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">GekArcadeWebView</text>
+<text x="277" y="391" font-size="13" fill="var(--d-on)">Lists games.json</text>
+<rect x="514" y="346" width="219" height="86" fill="var(--d-ebi)"/>
+<text x="524" y="370" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">games/&lt;ID&gt;.wasm</text>
+<text x="524" y="391" font-size="13" fill="var(--d-on)">WebAssembly, inside the</text>
+<text x="524" y="409" font-size="13" fill="var(--d-on)">window of the launcher</text>
+<rect x="761.75" y="346.75" width="217.5" height="84.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="771" y="370" font-size="14" font-weight="700" fill="var(--d-ink)">Settings folder</text>
+<text x="771" y="391" font-size="13" fill="var(--d-ink)">&lt;exe&gt;/, the same place</text>
+<text x="771" y="409" font-size="13" fill="var(--d-ink)">as above</text>
+<path d="M241 389H262" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M265 389l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M488 389H509" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M512 389l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M735 389H756" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M759 389l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<text x="20" y="478" font-size="18" font-weight="700" fill="var(--d-ink)">2. Inside the launcher with the WebView</text>
+<text x="20" y="499" font-size="13" fill="var(--d-muted)">The Go program and the page only talk in the ways shown between them. No port is open.</text>
+<rect x="20" y="512" width="270" height="440" fill="var(--d-mid)"/>
+<text x="32" y="536" font-size="13" font-weight="700" fill="var(--d-ink)">Go program (launcher/webview/)</text>
+<rect x="32" y="550" width="246" height="90" fill="var(--d-go)"/>
+<text x="42" y="574" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">main.go</text>
+<text x="42" y="595" font-size="13" fill="var(--d-on)">Opens the window with glaze</text>
+<text x="42" y="613" font-size="13" fill="var(--d-on)">and connects the parts below</text>
+<rect x="32" y="650" width="246" height="90" fill="var(--d-go)"/>
+<text x="42" y="674" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">serve.go</text>
+<text x="42" y="695" font-size="13" fill="var(--d-on)">Gives out the files in web/,</text>
+<text x="42" y="713" font-size="13" fill="var(--d-on)">and nothing else</text>
+<rect x="32" y="750" width="246" height="90" fill="var(--d-go)"/>
+<text x="42" y="774" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">saves.go</text>
+<text x="42" y="795" font-size="13" fill="var(--d-on)">Keeps each game inside</text>
+<text x="42" y="813" font-size="13" fill="var(--d-on)">its own settings folder</text>
+<rect x="32" y="850" width="246" height="90" fill="var(--d-go)"/>
+<text x="42" y="874" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">window_*.go</text>
+<text x="42" y="895" font-size="13" fill="var(--d-on)">Size, full screen, menu bar,</text>
+<text x="42" y="913" font-size="13" fill="var(--d-on)">error messages</text>
+<rect x="510" y="512" width="470" height="440" fill="var(--d-mid)"/>
+<text x="522" y="536" font-size="13" font-weight="700" fill="var(--d-ink)">WebView2 (Windows) or WebKit (macOS)</text>
+<rect x="522" y="550" width="446" height="390" fill="var(--d-plain)"/>
+<text x="532" y="574" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">index.html</text>
+<text x="532" y="595" font-size="13" fill="var(--d-ink)">The list, the bar above the game and the keys of the</text>
+<text x="532" y="613" font-size="13" fill="var(--d-ink)">launcher. Passes saved data and full screen on.</text>
+<rect x="534" y="640" width="422" height="288" fill="var(--d-bg)"/>
+<text x="544" y="664" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">play.html</text>
+<text x="544" y="685" font-size="13" fill="var(--d-ink)">A frame for one game. Removed when the game ends.</text>
+<rect x="546" y="716" width="126" height="110" fill="var(--d-plain)"/>
+<text x="556" y="740" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">files.js</text>
+<text x="556" y="761" font-size="13" fill="var(--d-ink)">Files of the</text>
+<text x="556" y="779" font-size="13" fill="var(--d-ink)">game, kept</text>
+<text x="556" y="797" font-size="13" fill="var(--d-ink)">in memory</text>
+<rect x="682" y="716" width="126" height="110" fill="var(--d-go)"/>
+<text x="692" y="740" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">wasm_exec.js</text>
+<text x="692" y="761" font-size="13" fill="var(--d-on)">Go's bridge</text>
+<text x="692" y="779" font-size="13" fill="var(--d-on)">to the</text>
+<text x="692" y="797" font-size="13" fill="var(--d-on)">browser</text>
+<rect x="818" y="716" width="126" height="110" fill="var(--d-ebi)"/>
+<text x="828" y="740" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">&lt;ID&gt;.wasm</text>
+<text x="828" y="761" font-size="13" fill="var(--d-on)">The game,</text>
+<text x="828" y="779" font-size="13" fill="var(--d-on)">from the same</text>
+<text x="828" y="797" font-size="13" fill="var(--d-on)">sources</text>
+<text x="546" y="858" font-size="13" fill="var(--d-muted)">When the game closes a file it has written, files.js</text>
+<text x="546" y="876" font-size="13" fill="var(--d-muted)">hands it to index.html, which has saves.go write it.</text>
+<path d="M280 695H515" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M520 695l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<text x="400" y="685" font-size="13" font-weight="700" text-anchor="middle" fill="var(--d-ink)">Page and games</text>
+<text x="400" y="715" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" text-anchor="middle" fill="var(--d-muted)">gek-arcade://app/…</text>
+<path d="M285 795H515" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M520 795l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M280 795l8 -4.5v9Z" fill="var(--d-ink)"/>
+<text x="400" y="785" font-size="13" font-weight="700" text-anchor="middle" fill="var(--d-ink)">Saved data</text>
+<text x="400" y="815" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" text-anchor="middle" fill="var(--d-muted)">loadSaves</text>
+<text x="400" y="831" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" text-anchor="middle" fill="var(--d-muted)">writeSave</text>
+<text x="400" y="847" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" text-anchor="middle" fill="var(--d-muted)">removeSave</text>
+<path d="M285 895H515" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M520 895l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M280 895l8 -4.5v9Z" fill="var(--d-ink)"/>
+<text x="400" y="885" font-size="13" font-weight="700" text-anchor="middle" fill="var(--d-ink)">Window</text>
+<text x="400" y="915" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" text-anchor="middle" fill="var(--d-muted)">setFullscreen</text>
+<text x="400" y="931" font-size="12" text-anchor="middle" fill="var(--d-muted)">Menu bar (macOS)</text>
+<path d="M816 771H810" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M680 771H674" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+</svg>

@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 850" width="1000" height="850" role="img" aria-label="启动器构建流水线的四个部分。1：两个启动器都从相同的检查和准备开始。2：pack 先为每个系统编译启动器，再编译每个游戏。3：pack --webview 为每个系统编译启动器，游戏则只编译一次，生成 WebAssembly。4：Kompou 同时生成所有安装包。" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei UI','Noto Sans SC',sans-serif">
+<style>
+svg{--d-bg:#fff;--d-ink:#15181b;--d-muted:#5c6166;--d-plain:#ebebe9;--d-mid:#cfd0ce;--d-go:#00add8;--d-ebi:#db5620;--d-kom:#1a47b8;--d-on:#15181b;--d-onk:#fff}
+@media(prefers-color-scheme:dark){svg{--d-bg:#121416;--d-ink:#f1f1ef;--d-muted:#a6a9ac;--d-plain:#26292c;--d-mid:#3d4145;--d-kom:#3361d8}}
+</style>
+<rect width="1000" height="850" fill="var(--d-bg)"/>
+<text x="20" y="38" font-size="22" font-weight="700" fill="var(--d-ink)">启动器的构建流水线</text>
+<rect x="20" y="54" width="14" height="14" fill="var(--d-go)"/>
+<text x="41" y="66" font-size="13" fill="var(--d-muted)">Go</text>
+<rect x="82" y="54" width="14" height="14" fill="var(--d-ebi)"/>
+<text x="103" y="66" font-size="13" fill="var(--d-muted)">Ebitengine</text>
+<rect x="202" y="54" width="14" height="14" fill="var(--d-kom)"/>
+<text x="223" y="66" font-size="13" fill="var(--d-muted)">Kompou</text>
+<rect x="293" y="54" width="14" height="14" fill="var(--d-plain)"/>
+<text x="314" y="66" font-size="13" fill="var(--d-muted)">其他</text>
+<rect x="366.75" y="54.75" width="12.5" height="12.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="387" y="66" font-size="13" fill="var(--d-muted)">不进入 git</text>
+<text x="20" y="108" font-size="18" font-weight="700" fill="var(--d-ink)">1. 检查和准备</text>
+<text x="20" y="129" font-size="13" fill="var(--d-muted)">两个启动器相同。检查通过之前，不会更改任何内容。</text>
+<rect x="20" y="142" width="219" height="104" fill="var(--d-go)"/>
+<text x="30" y="166" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">arcade pack</text>
+<text x="30" y="187" font-size="13" fill="var(--d-on)">查看选项和游戏的记录。</text>
+<text x="30" y="205" font-size="13" fill="var(--d-on)">如果没有可加入的游戏，</text>
+<text x="30" y="223" font-size="13" fill="var(--d-on)">就在这里停止</text>
+<rect x="267" y="142" width="219" height="104" fill="var(--d-go)"/>
+<text x="277" y="166" font-size="14" font-weight="700" fill="var(--d-on)">检查</text>
+<text x="277" y="187" font-size="13" fill="var(--d-on)">是否有 Kompou？</text>
+<text x="277" y="205" font-size="13" fill="var(--d-on)">能否读取签名设置？</text>
+<text x="277" y="223" font-size="13" fill="var(--d-on)"></text>
+<rect x="514" y="142" width="219" height="104" fill="var(--d-plain)"/>
+<text x="524" y="166" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">app.json</text>
+<text x="524" y="187" font-size="13" fill="var(--d-ink)">读取名称、版本等。</text>
+<text x="524" y="205" font-size="13" fill="var(--d-ink)">upgradeCode 为空时，</text>
+<text x="524" y="223" font-size="13" fill="var(--d-ink)">生成并写入，仅此一次</text>
+<rect x="761" y="142" width="219" height="104" fill="var(--d-go)"/>
+<text x="771" y="166" font-size="14" font-weight="700" fill="var(--d-on)">准备</text>
+<text x="771" y="187" font-size="13" fill="var(--d-on)">清空 build/，收集所有 Go</text>
+<text x="771" y="205" font-size="13" fill="var(--d-on)">模块的许可证文本，</text>
+<text x="771" y="223" font-size="13" fill="var(--d-on)">绘制 icon.ico</text>
+<path d="M241 194H262" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M265 194l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M488 194H509" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M512 194l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M735 194H756" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M759 194l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<text x="20" y="292" font-size="18" font-weight="700" fill="var(--d-ink)">2. pack：为每个系统生成程序</text>
+<text x="20" y="313" font-size="13" fill="var(--d-muted)">先编译启动器，再逐个编译游戏。同一个程序的各系统版本同时编译。</text>
+<rect x="20" y="326" width="219" height="104" fill="var(--d-ebi)"/>
+<text x="30" y="350" font-size="14" font-weight="700" fill="var(--d-on)">启动器</text>
+<text x="30" y="371" font-size="13" fill="var(--d-on)">windows-amd64（用 go-winres</text>
+<text x="30" y="389" font-size="13" fill="var(--d-on)">加上图标和版本）</text>
+<text x="30" y="407" font-size="13" fill="var(--d-on)">darwin-amd64、-arm64</text>
+<rect x="267" y="326" width="219" height="104" fill="var(--d-ebi)"/>
+<text x="277" y="350" font-size="14" font-weight="700" fill="var(--d-on)">每个游戏</text>
+<text x="277" y="371" font-size="13" fill="var(--d-on)">windows-amd64</text>
+<text x="277" y="389" font-size="13" fill="var(--d-on)">darwin-amd64</text>
+<text x="277" y="407" font-size="13" fill="var(--d-on)">darwin-arm64</text>
+<rect x="514.75" y="326.75" width="217.5" height="102.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="524" y="350" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">build/staging/</text>
+<text x="524" y="371" font-size="13" fill="var(--d-ink)">Windows：启动器，</text>
+<text x="524" y="389" font-size="13" fill="var(--d-ink)">旁边是 games/&lt;ID&gt;/</text>
+<text x="524" y="407" font-size="13" fill="var(--d-ink)">macOS：在 Resources/ 中</text>
+<rect x="761" y="326" width="219" height="104" fill="var(--d-go)"/>
+<text x="771" y="350" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">.app (macOS)</text>
+<text x="771" y="371" font-size="13" fill="var(--d-on)">把两种 CPU 的版本合并，</text>
+<text x="771" y="389" font-size="13" fill="var(--d-on)">加入 Info.plist、图标和</text>
+<text x="771" y="407" font-size="13" fill="var(--d-on)">许可证文本，然后签名*</text>
+<path d="M241 378H262" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M265 378l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M488 378H509" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M512 378l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M735 378H756" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M759 378l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<text x="20" y="476" font-size="18" font-weight="700" fill="var(--d-ink)">3. pack --webview：每个游戏只编译一次，生成 WebAssembly</text>
+<text x="20" y="497" font-size="13" fill="var(--d-muted)">全部同时编译。所有系统使用相同的页面和相同的游戏。</text>
+<rect x="20" y="510" width="219" height="104" fill="var(--d-go)"/>
+<text x="30" y="534" font-size="14" font-weight="700" fill="var(--d-on)">启动器</text>
+<text x="30" y="555" font-size="13" fill="var(--d-on)">windows-amd64（用 go-winres</text>
+<text x="30" y="573" font-size="13" fill="var(--d-on)">加上图标和版本）</text>
+<text x="30" y="591" font-size="13" fill="var(--d-on)">darwin-amd64、-arm64</text>
+<rect x="267" y="510" width="219" height="104" fill="var(--d-ebi)"/>
+<text x="277" y="534" font-size="14" font-weight="700" fill="var(--d-on)">游戏和页面</text>
+<text x="277" y="555" font-size="13" fill="var(--d-on)">每个游戏编译为 js/wasm</text>
+<text x="277" y="573" font-size="13" fill="var(--d-on)">Go 自带的 wasm_exec.js</text>
+<text x="277" y="591" font-size="13" fill="var(--d-on)">页面、字体、games.json</text>
+<rect x="514.75" y="510.75" width="217.5" height="102.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="524" y="534" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">build/staging/web/</text>
+<text x="524" y="555" font-size="13" fill="var(--d-ink)">先集中到这里，再复制到</text>
+<text x="524" y="573" font-size="13" fill="var(--d-ink)">Windows 的 .exe 旁边和</text>
+<text x="524" y="591" font-size="13" fill="var(--d-ink)">macOS 的 Resources/ 中</text>
+<rect x="761" y="510" width="219" height="104" fill="var(--d-go)"/>
+<text x="771" y="534" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">.app (macOS)</text>
+<text x="771" y="555" font-size="13" fill="var(--d-on)">把两种 CPU 的版本合并，</text>
+<text x="771" y="573" font-size="13" fill="var(--d-on)">加入 Info.plist、图标和</text>
+<text x="771" y="591" font-size="13" fill="var(--d-on)">许可证文本，然后签名*</text>
+<path d="M488 562H509" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M512 562l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M735 562H756" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M759 562l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<text x="20" y="660" font-size="18" font-weight="700" fill="var(--d-ink)">4. 生成安装包</text>
+<text x="20" y="681" font-size="13" fill="var(--d-muted)">步骤相同，但每个启动器有自己的 installer.ts。只有提供签名设置时才签名。</text>
+<rect x="20" y="694" width="219" height="104" fill="var(--d-kom)"/>
+<text x="30" y="718" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-onk)">kompou build</text>
+<text x="30" y="739" font-size="13" fill="var(--d-onk)">用 --target 和 --culture</text>
+<text x="30" y="757" font-size="13" fill="var(--d-onk)">选择要生成的内容。</text>
+<text x="30" y="775" font-size="13" fill="var(--d-onk)">全部同时进行</text>
+<rect x="267" y="694" width="219" height="104" fill="var(--d-kom)"/>
+<text x="277" y="718" font-size="14" font-weight="700" fill="var(--d-onk)">Windows</text>
+<text x="277" y="739" font-size="13" fill="var(--d-onk)">-windows-x64-en.msi</text>
+<text x="277" y="757" font-size="13" fill="var(--d-onk)">-windows-x64-ja.msi</text>
+<text x="277" y="775" font-size="13" fill="var(--d-onk)"></text>
+<rect x="514" y="694" width="219" height="104" fill="var(--d-kom)"/>
+<text x="524" y="718" font-size="14" font-weight="700" fill="var(--d-onk)">macOS</text>
+<text x="524" y="739" font-size="13" fill="var(--d-onk)">-macos-universal.pkg</text>
+<text x="524" y="757" font-size="13" fill="var(--d-onk)">-macos-universal.dmg</text>
+<text x="524" y="775" font-size="13" fill="var(--d-onk)">Uninstall ….pkg</text>
+<rect x="761.75" y="694.75" width="217.5" height="102.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="771" y="718" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">launcher/dist/</text>
+<text x="771" y="739" font-size="13" fill="var(--d-ink)">文件名以 app.json 的</text>
+<text x="771" y="757" font-size="13" fill="var(--d-ink)">exe 和 version 开头。</text>
+<text x="771" y="775" font-size="13" fill="var(--d-ink)">以前生成的文件会保留</text>
+<path d="M241 746H262" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M265 746l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M735 746H756" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M759 746l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<text x="20" y="830" font-size="13" fill="var(--d-muted)">* 仅限在 Mac 上生成时的简易签名（ad hoc）。在 Windows 上生成的 .app 整体上没有签名。</text>
+</svg>

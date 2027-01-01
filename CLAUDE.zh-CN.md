@@ -68,4 +68,5 @@ new → 制作 → build → finish → score
 - `cabinets/000-template-check/`：未经改动的 template，用于验证 arcade 本身，不计入统计。
 - 更改 `tool/` 或 `launcher/` 后，要确保 `./arcade exec tool go test ./...` 和 `./arcade exec launcher go test ./...` 通过。
 - `docs/images/pipeline*.svg` 是构建系统的全貌图。流程有变化时，三份都要更新。
+- `docs/launcher*.md` 和 `docs/images/launcher-*.svg` 说明启动器的构建方式和工作原理。更改启动器或 `launcher/cmd/build` 时，也要同步更新它们。
 - `tool/bootstrap.ps1` 只用 ASCII 书写，因为 Windows PowerShell 5.1 会使其他字符变成乱码。

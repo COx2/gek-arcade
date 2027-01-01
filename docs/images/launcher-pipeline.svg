@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 850" width="1000" height="850" role="img" aria-label="The build pipeline of the launchers in four parts. 1: both launchers start with the same checks and preparations. 2: pack compiles the launcher and then each game for every system. 3: pack --webview compiles the launcher for every system and the games once, as WebAssembly. 4: Kompou makes all installers at the same time." font-family="system-ui,-apple-system,'Segoe UI',sans-serif">
+<style>
+svg{--d-bg:#fff;--d-ink:#15181b;--d-muted:#5c6166;--d-plain:#ebebe9;--d-mid:#cfd0ce;--d-go:#00add8;--d-ebi:#db5620;--d-kom:#1a47b8;--d-on:#15181b;--d-onk:#fff}
+@media(prefers-color-scheme:dark){svg{--d-bg:#121416;--d-ink:#f1f1ef;--d-muted:#a6a9ac;--d-plain:#26292c;--d-mid:#3d4145;--d-kom:#3361d8}}
+</style>
+<rect width="1000" height="850" fill="var(--d-bg)"/>
+<text x="20" y="38" font-size="22" font-weight="700" fill="var(--d-ink)">The build pipeline of the launchers</text>
+<rect x="20" y="54" width="14" height="14" fill="var(--d-go)"/>
+<text x="41" y="66" font-size="13" fill="var(--d-muted)">Go</text>
+<rect x="82" y="54" width="14" height="14" fill="var(--d-ebi)"/>
+<text x="103" y="66" font-size="13" fill="var(--d-muted)">Ebitengine</text>
+<rect x="202" y="54" width="14" height="14" fill="var(--d-kom)"/>
+<text x="223" y="66" font-size="13" fill="var(--d-muted)">Kompou</text>
+<rect x="293" y="54" width="14" height="14" fill="var(--d-plain)"/>
+<text x="314" y="66" font-size="13" fill="var(--d-muted)">Other</text>
+<rect x="376.75" y="54.75" width="12.5" height="12.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="397" y="66" font-size="13" fill="var(--d-muted)">Not in git</text>
+<text x="20" y="108" font-size="18" font-weight="700" fill="var(--d-ink)">1. Check and prepare</text>
+<text x="20" y="129" font-size="13" fill="var(--d-muted)">The same for both launchers. Nothing is changed until the checks have passed.</text>
+<rect x="20" y="142" width="219" height="104" fill="var(--d-go)"/>
+<text x="30" y="166" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">arcade pack</text>
+<text x="30" y="187" font-size="13" fill="var(--d-on)">Options, then the records</text>
+<text x="30" y="205" font-size="13" fill="var(--d-on)">of the games. Stops if</text>
+<text x="30" y="223" font-size="13" fill="var(--d-on)">there is nothing to pack</text>
+<rect x="267" y="142" width="219" height="104" fill="var(--d-go)"/>
+<text x="277" y="166" font-size="14" font-weight="700" fill="var(--d-on)">Check</text>
+<text x="277" y="187" font-size="13" fill="var(--d-on)">Is Kompou there? Can the</text>
+<text x="277" y="205" font-size="13" fill="var(--d-on)">signing settings be read?</text>
+<text x="277" y="223" font-size="13" fill="var(--d-on)"></text>
+<rect x="514" y="142" width="219" height="104" fill="var(--d-plain)"/>
+<text x="524" y="166" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">app.json</text>
+<text x="524" y="187" font-size="13" fill="var(--d-ink)">Name, version and so on.</text>
+<text x="524" y="205" font-size="13" fill="var(--d-ink)">An empty upgradeCode is</text>
+<text x="524" y="223" font-size="13" fill="var(--d-ink)">filled in, only once</text>
+<rect x="761" y="142" width="219" height="104" fill="var(--d-go)"/>
+<text x="771" y="166" font-size="14" font-weight="700" fill="var(--d-on)">Prepare</text>
+<text x="771" y="187" font-size="13" fill="var(--d-on)">Empties build/. Collects</text>
+<text x="771" y="205" font-size="13" fill="var(--d-on)">the licenses of all Go</text>
+<text x="771" y="223" font-size="13" fill="var(--d-on)">modules, draws icon.ico</text>
+<path d="M241 194H262" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M265 194l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M488 194H509" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M512 194l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M735 194H756" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M759 194l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<text x="20" y="292" font-size="18" font-weight="700" fill="var(--d-ink)">2. pack: a program for each system</text>
+<text x="20" y="313" font-size="13" fill="var(--d-muted)">The launcher first, then one game after another. The systems of one program are compiled at the same time.</text>
+<rect x="20" y="326" width="219" height="104" fill="var(--d-ebi)"/>
+<text x="30" y="350" font-size="14" font-weight="700" fill="var(--d-on)">Launcher</text>
+<text x="30" y="371" font-size="13" fill="var(--d-on)">windows-amd64, with icon</text>
+<text x="30" y="389" font-size="13" fill="var(--d-on)">and version (go-winres)</text>
+<text x="30" y="407" font-size="13" fill="var(--d-on)">darwin-amd64, -arm64</text>
+<rect x="267" y="326" width="219" height="104" fill="var(--d-ebi)"/>
+<text x="277" y="350" font-size="14" font-weight="700" fill="var(--d-on)">Each game</text>
+<text x="277" y="371" font-size="13" fill="var(--d-on)">windows-amd64</text>
+<text x="277" y="389" font-size="13" fill="var(--d-on)">darwin-amd64</text>
+<text x="277" y="407" font-size="13" fill="var(--d-on)">darwin-arm64</text>
+<rect x="514.75" y="326.75" width="217.5" height="102.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="524" y="350" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">build/staging/</text>
+<text x="524" y="371" font-size="13" fill="var(--d-ink)">Windows: the launcher and</text>
+<text x="524" y="389" font-size="13" fill="var(--d-ink)">games/&lt;ID&gt;/ next to it</text>
+<text x="524" y="407" font-size="13" fill="var(--d-ink)">macOS: in Resources/</text>
+<rect x="761" y="326" width="219" height="104" fill="var(--d-go)"/>
+<text x="771" y="350" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">.app (macOS)</text>
+<text x="771" y="371" font-size="13" fill="var(--d-on)">Joins both CPUs into one</text>
+<text x="771" y="389" font-size="13" fill="var(--d-on)">file. Adds Info.plist, icon</text>
+<text x="771" y="407" font-size="13" fill="var(--d-on)">and licenses, then signs*</text>
+<path d="M241 378H262" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M265 378l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M488 378H509" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M512 378l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M735 378H756" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M759 378l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<text x="20" y="476" font-size="18" font-weight="700" fill="var(--d-ink)">3. pack --webview: every game once, as WebAssembly</text>
+<text x="20" y="497" font-size="13" fill="var(--d-muted)">Everything is compiled at the same time. All systems use the same page and the same games.</text>
+<rect x="20" y="510" width="219" height="104" fill="var(--d-go)"/>
+<text x="30" y="534" font-size="14" font-weight="700" fill="var(--d-on)">Launcher</text>
+<text x="30" y="555" font-size="13" fill="var(--d-on)">windows-amd64, with icon</text>
+<text x="30" y="573" font-size="13" fill="var(--d-on)">and version (go-winres)</text>
+<text x="30" y="591" font-size="13" fill="var(--d-on)">darwin-amd64, -arm64</text>
+<rect x="267" y="510" width="219" height="104" fill="var(--d-ebi)"/>
+<text x="277" y="534" font-size="14" font-weight="700" fill="var(--d-on)">Games and page</text>
+<text x="277" y="555" font-size="13" fill="var(--d-on)">Each game for js/wasm</text>
+<text x="277" y="573" font-size="13" fill="var(--d-on)">wasm_exec.js from Go</text>
+<text x="277" y="591" font-size="13" fill="var(--d-on)">Page, font, games.json</text>
+<rect x="514.75" y="510.75" width="217.5" height="102.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="524" y="534" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">build/staging/web/</text>
+<text x="524" y="555" font-size="13" fill="var(--d-ink)">Collected once. Copied next</text>
+<text x="524" y="573" font-size="13" fill="var(--d-ink)">to the .exe, and into</text>
+<text x="524" y="591" font-size="13" fill="var(--d-ink)">Resources/ of the .app</text>
+<rect x="761" y="510" width="219" height="104" fill="var(--d-go)"/>
+<text x="771" y="534" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">.app (macOS)</text>
+<text x="771" y="555" font-size="13" fill="var(--d-on)">Joins both CPUs into one</text>
+<text x="771" y="573" font-size="13" fill="var(--d-on)">file. Adds Info.plist, icon</text>
+<text x="771" y="591" font-size="13" fill="var(--d-on)">and licenses, then signs*</text>
+<path d="M488 562H509" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M512 562l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M735 562H756" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M759 562l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<text x="20" y="660" font-size="18" font-weight="700" fill="var(--d-ink)">4. Make the installers</text>
+<text x="20" y="681" font-size="13" fill="var(--d-muted)">The same for both launchers, each with its own installer.ts. Signed only if signing settings are given.</text>
+<rect x="20" y="694" width="219" height="104" fill="var(--d-kom)"/>
+<text x="30" y="718" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-onk)">kompou build</text>
+<text x="30" y="739" font-size="13" fill="var(--d-onk)">--target and --culture</text>
+<text x="30" y="757" font-size="13" fill="var(--d-onk)">choose what to make.</text>
+<text x="30" y="775" font-size="13" fill="var(--d-onk)">All run at the same time</text>
+<rect x="267" y="694" width="219" height="104" fill="var(--d-kom)"/>
+<text x="277" y="718" font-size="14" font-weight="700" fill="var(--d-onk)">Windows</text>
+<text x="277" y="739" font-size="13" fill="var(--d-onk)">-windows-x64-en.msi</text>
+<text x="277" y="757" font-size="13" fill="var(--d-onk)">-windows-x64-ja.msi</text>
+<text x="277" y="775" font-size="13" fill="var(--d-onk)"></text>
+<rect x="514" y="694" width="219" height="104" fill="var(--d-kom)"/>
+<text x="524" y="718" font-size="14" font-weight="700" fill="var(--d-onk)">macOS</text>
+<text x="524" y="739" font-size="13" fill="var(--d-onk)">-macos-universal.pkg</text>
+<text x="524" y="757" font-size="13" fill="var(--d-onk)">-macos-universal.dmg</text>
+<text x="524" y="775" font-size="13" fill="var(--d-onk)">Uninstall ….pkg</text>
+<rect x="761.75" y="694.75" width="217.5" height="102.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="771" y="718" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">launcher/dist/</text>
+<text x="771" y="739" font-size="13" fill="var(--d-ink)">Names start with exe and</text>
+<text x="771" y="757" font-size="13" fill="var(--d-ink)">version of app.json. Older</text>
+<text x="771" y="775" font-size="13" fill="var(--d-ink)">files stay there</text>
+<path d="M241 746H262" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M265 746l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M735 746H756" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M759 746l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<text x="20" y="830" font-size="13" fill="var(--d-muted)">* Only when built on a Mac, and only a simple signature (ad hoc). An .app built on Windows stays unsigned as a whole.</text>
+</svg>

@@ -55,6 +55,8 @@ The weekly routine and the rules for the records are in [CLAUDE.md](CLAUDE.md). 
 
 ![The build system of gek-arcade: getting the tools, the weekly pipeline from new to score, the inside of build, the all-in-one installers, and the launcher](docs/images/pipeline.svg)
 
+How the launchers are built and how they work inside is explained in [docs/launcher.md](docs/launcher.md).
+
 ### Money
 
 This repository is public, so amounts of money stay out of git. To calculate costs, copy `metrics/config.example.json` to `metrics/config.json` and fill in the hourly rate (`hourly_rate`), the yearly fixed cost (`annual_fixed_cost`) and the number of games to divide it by (`fixed_cost_divisor`). The report with amounts is `metrics/private/SCORES.md`. `metrics/config.json`, `metrics/private/` and `.local/` exist only on your computer, so back them up if you need them.

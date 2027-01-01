@@ -66,4 +66,5 @@ Run in a terminal, `finish` asks its questions interactively. When Claude record
 - `cabinets/000-template-check/`: the unchanged template, for checking arcade itself. It isn't counted.
 - After changing `tool/` or `launcher/`, make sure `./arcade exec tool go test ./...` and `./arcade exec launcher go test ./...` pass.
 - `docs/images/pipeline*.svg` show the whole build system. When the flow changes, update all three.
+- `docs/launcher*.md` and `docs/images/launcher-*.svg` explain how the launchers are built and how they work. When you change a launcher or `launcher/cmd/build`, bring them in line, too.
 - Write `tool/bootstrap.ps1` in ASCII only, because Windows PowerShell 5.1 garbles other characters.

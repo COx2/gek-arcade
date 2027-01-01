@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" role="img" aria-label="ランチャーのビルドシステム。ゲームの記録と固定した道具を使って arcade pack がゲームを選び、launcher/cmd/build を始める。cmd/build はランチャーとゲームのソースを読み、launcher/build/ に成果物を置く。Kompou がそこから、ランチャーの定義に従って launcher/dist/ にインストーラーを作る。" font-family="system-ui,-apple-system,'Hiragino Sans','Yu Gothic UI','Noto Sans JP',sans-serif">
+<style>
+svg{--d-bg:#fff;--d-ink:#15181b;--d-muted:#5c6166;--d-plain:#ebebe9;--d-mid:#cfd0ce;--d-go:#00add8;--d-ebi:#db5620;--d-kom:#1a47b8;--d-on:#15181b;--d-onk:#fff}
+@media(prefers-color-scheme:dark){svg{--d-bg:#121416;--d-ink:#f1f1ef;--d-muted:#a6a9ac;--d-plain:#26292c;--d-mid:#3d4145;--d-kom:#3361d8}}
+</style>
+<rect width="1000" height="640" fill="var(--d-bg)"/>
+<text x="20" y="38" font-size="22" font-weight="700" fill="var(--d-ink)">ランチャーのビルドシステム</text>
+<rect x="20" y="54" width="14" height="14" fill="var(--d-go)"/>
+<text x="41" y="66" font-size="13" fill="var(--d-muted)">Go</text>
+<rect x="82" y="54" width="14" height="14" fill="var(--d-kom)"/>
+<text x="103" y="66" font-size="13" fill="var(--d-muted)">Kompou</text>
+<rect x="173" y="54" width="14" height="14" fill="var(--d-plain)"/>
+<text x="194" y="66" font-size="13" fill="var(--d-muted)">それ以外</text>
+<rect x="272.75" y="54.75" width="12.5" height="12.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="293" y="66" font-size="13" fill="var(--d-muted)">git に入らない</text>
+<text x="20" y="104" font-size="18" font-weight="700" fill="var(--d-ink)">入力</text>
+<text x="350" y="104" font-size="18" font-weight="700" fill="var(--d-ink)">処理</text>
+<text x="680" y="104" font-size="18" font-weight="700" fill="var(--d-ink)">出力</text>
+<rect x="20" y="118" width="300" height="68" fill="var(--d-plain)"/>
+<text x="30" y="142" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">metrics/games/*.json</text>
+<text x="30" y="163" font-size="13" fill="var(--d-ink)">どのゲームが完成しているか</text>
+<rect x="20.75" y="196.75" width="298.5" height="84.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="30" y="220" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">.toolchain/</text>
+<text x="30" y="241" font-size="13" fill="var(--d-ink)">固定した Go と Kompou、</text>
+<text x="30" y="259" font-size="13" fill="var(--d-ink)">Go モジュール、キャッシュ</text>
+<rect x="350" y="118" width="300" height="164" fill="var(--d-go)"/>
+<text x="360" y="142" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">arcade pack</text>
+<text x="360" y="163" font-size="13" fill="var(--d-on)">オプションを確かめ、ゲームを選ぶ。</text>
+<text x="360" y="181" font-size="13" fill="var(--d-on)">次に、固定した Go で cmd/build を</text>
+<text x="360" y="199" font-size="13" fill="var(--d-on)">始める。システム側の Go の設定は</text>
+<text x="360" y="217" font-size="13" fill="var(--d-on)">影響しない。</text>
+<path d="M322 152H345" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M348 152l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M322 239H345" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M348 239l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M500 284V307" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M500 310l-4.5 -8h9Z" fill="var(--d-ink)"/>
+<rect x="20" y="312" width="300" height="104" fill="var(--d-plain)"/>
+<text x="30" y="336" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">launcher/</text>
+<text x="30" y="357" font-size="13" fill="var(--d-ink)">main.go など: 通常のランチャー</text>
+<text x="30" y="375" font-size="13" fill="var(--d-ink)">webview/: WebView 版のランチャー</text>
+<text x="30" y="393" font-size="13" fill="var(--d-ink)">各 app.json: 名前、版、upgradeCode</text>
+<rect x="20" y="426" width="300" height="86" fill="var(--d-plain)"/>
+<text x="30" y="450" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">cabinets/&lt;id&gt;/</text>
+<text x="30" y="471" font-size="13" fill="var(--d-ink)">各ゲームのソースと、一覧に使う</text>
+<text x="30" y="489" font-size="13" fill="var(--d-ink)">app.json、cabinet.json</text>
+<rect x="350" y="312" width="300" height="200" fill="var(--d-go)"/>
+<text x="360" y="336" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">launcher/cmd/build</text>
+<text x="360" y="357" font-size="13" fill="var(--d-on)">ライセンス文を集め、アイコンを描き、</text>
+<text x="360" y="375" font-size="13" fill="var(--d-on)">すべてをコンパイルして、インストール</text>
+<text x="360" y="393" font-size="13" fill="var(--d-on)">後と同じ配置に並べる。</text>
+<text x="360" y="411" font-size="13" fill="var(--d-on)"></text>
+<text x="360" y="429" font-size="13" fill="var(--d-on)">どちらのランチャーも、同じプログラム</text>
+<text x="360" y="447" font-size="13" fill="var(--d-on)">が作る。--webview を付けると</text>
+<text x="360" y="465" font-size="13" fill="var(--d-on)">WebView 版になる。</text>
+<path d="M322 364H345" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M348 364l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M322 469H345" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M348 469l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M652 364H675" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M678 364l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="680.75" y="312.75" width="298.5" height="102.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="690" y="336" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">launcher/build/</text>
+<text x="690" y="357" font-size="13" fill="var(--d-ink)">pack のたびに、空にしてから始める</text>
+<text x="690" y="375" font-size="13" fill="var(--d-ink)">&lt;GOOS&gt;-&lt;GOARCH&gt;/: コンパイル結果</text>
+<text x="690" y="393" font-size="13" fill="var(--d-ink)">staging/: インストールするファイル</text>
+<rect x="20" y="542" width="300" height="86" fill="var(--d-plain)"/>
+<text x="30" y="566" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">installer.ts</text>
+<text x="30" y="587" font-size="13" fill="var(--d-ink)">installer/ か webview/installer/。</text>
+<text x="30" y="605" font-size="13" fill="var(--d-ink)">1 つの定義で全 OS 分を作る</text>
+<rect x="350" y="542" width="300" height="86" fill="var(--d-kom)"/>
+<text x="360" y="566" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-onk)">kompou build</text>
+<text x="360" y="587" font-size="13" fill="var(--d-onk)">インストーラーごとに 1 回、</text>
+<text x="360" y="605" font-size="13" fill="var(--d-onk)">すべて同時に実行する</text>
+<rect x="680.75" y="542.75" width="298.5" height="84.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="690" y="566" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">launcher/dist/</text>
+<text x="690" y="587" font-size="13" fill="var(--d-ink)">Windows: .msi（英語、日本語）</text>
+<text x="690" y="605" font-size="13" fill="var(--d-ink)">macOS: .pkg、.dmg、アンインストーラー</text>
+<path d="M322 585H345" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M348 585l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M652 585H675" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M678 585l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M450 514V537" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M450 540l-4.5 -8h9Z" fill="var(--d-ink)"/>
+<path d="M830 418V527H580V537" fill="none" stroke="var(--d-ink)" stroke-width="1.5"/>
+<path d="M580 540l-4.5 -8h9Z" fill="var(--d-ink)"/>
+</svg>
