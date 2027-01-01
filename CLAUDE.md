@@ -60,7 +60,7 @@ Run in a terminal, `finish` asks its questions interactively. When Claude record
 - The tables in `tool/internal/metrics/fields.go` (values entered by hand) and `values.go` (metrics) decide what is recorded. The words of the report are in `words.go`, in three languages.
 - `launcher/`: only the list and the screen. Started by arcade, it plays the sources: the internal command `arcade play <id>` starts the game and writes `plays.jsonl`. Installed from a pack, it starts the finished programs in its folder `games` and records nothing.
 - Each game has its own Kompou project in `cabinets/<id>/installer/`, and the all-in-one has another in `launcher/installer/`. They don't share an `upgradeCode`, so both can be installed side by side. Never change the one in `launcher/app.json`, either.
-- `launcher/cmd/build` compiles the games again from their sources and doesn't touch their folders or records. Packs aren't part of the measurements. When the font of the launcher changes, update `launcher/licenses/`, too.
+- `launcher/cmd/build` compiles the games again from their sources and doesn't touch their folders or records. Packs aren't part of the measurements. The font of the launcher and its license are in `launcher/fonts/`. Replace both together.
 - `cabinets/000-template-check/`: the unchanged template, for checking arcade itself. It isn't counted.
 - After changing `tool/` or `launcher/`, make sure `./arcade exec tool go test ./...` and `./arcade exec launcher go test ./...` pass.
 - `docs/images/pipeline*.svg` show the whole build system. When the flow changes, update all three.

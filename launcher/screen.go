@@ -1,11 +1,12 @@
 package main
 
 import (
+    "bytes"
+    _ "embed"
     "fmt"
     "image/color"
     "strings"
 
-    "github.com/hajimehoshi/bitmapfont/v4"
     "github.com/hajimehoshi/ebiten/v2"
     "github.com/hajimehoshi/ebiten/v2/inpututil"
     "github.com/hajimehoshi/ebiten/v2/text/v2"
@@ -15,8 +16,8 @@ import (
 const (
     width, height = 960, 640
 
-    scale      = 2 // the 12 px bitmap font is drawn at twice its size
-    lineHeight = 16 * scale
+    fontSize   = 24
+    lineHeight = 32
     margin     = 32
     listTop    = 104
     listWidth  = 400
@@ -32,8 +33,21 @@ var (
     muted  = color.RGBA{0x9a, 0xa0, 0xa6, 0xff}
     gold   = color.RGBA{0xff, 0xc8, 0x3d, 0xff}
     red    = color.RGBA{0xff, 0x7a, 0x6b, 0xff}
-    letter = text.NewGoXFace(bitmapfont.Face)
+    letter = &text.GoTextFace{Source: font(), Size: fontSize}
 )
+
+// DotGothic16 covers Japanese, too, because names of games and errors of the system may be in Japanese.
+//
+//go:embed fonts/DotGothic16-Regular.ttf
+var fontFile []byte
+
+func font() *text.GoTextFaceSource {
+    s, err := text.NewGoTextFaceSource(bytes.NewReader(fontFile))
+    if err != nil {
+        panic(err) // the file is part of the program, so this can't happen after the tests
+    }
+    return s
+}
 
 // screen implements ebiten.Game.
 type screen struct{ menu *menu }
@@ -81,7 +95,7 @@ func (s *screen) Draw(dst *ebiten.Image) {
         c, y := m.cabinets[i], float64(listTop+(i-top)*lineHeight)
         ground := ink
         if i == m.selected {
-            vector.FillRect(dst, margin-8, float32(y)-4, listWidth+8, lineHeight, panel, false)
+            vector.FillRect(dst, margin-8, float32(y)+4, listWidth+8, lineHeight, panel, false)
             ground = gold
         }
         if c.Problem != "" {
@@ -127,10 +141,9 @@ func (s *screen) problem(dst *ebiten.Image, x, room int) {
 
 func write(dst *ebiten.Image, s string, x, y float64, c color.Color) {
     var op text.DrawOptions
-    op.GeoM.Scale(scale, scale)
     op.GeoM.Translate(x, y)
     op.ColorScale.ScaleWithColor(c)
-    op.LineSpacing = lineHeight / scale
+    op.LineSpacing = lineHeight
     text.Draw(dst, s, letter, &op)
 }
 
@@ -143,7 +156,7 @@ func wrap(s string, room int) []string {
         used := 0.0
         var now strings.Builder
         for _, r := range line {
-            w := text.Advance(string(r), letter) * scale
+            w := text.Advance(string(r), letter)
             if used+w > float64(room) && now.Len() > 0 {
                 full, rest := now.String(), ""
                 if r == ' ' {
@@ -158,7 +171,7 @@ func wrap(s string, room int) []string {
                 lines = append(lines, full)
                 now.Reset()
                 now.WriteString(rest)
-                used = text.Advance(rest, letter) * scale
+                used = text.Advance(rest, letter)
             }
             now.WriteRune(r)
             used += w

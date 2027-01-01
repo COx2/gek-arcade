@@ -7,6 +7,8 @@ import (
     "strings"
     "testing"
     "time"
+
+    "github.com/hajimehoshi/ebiten/v2/text/v2"
 )
 
 func put(t *testing.T, root, path, text string) {
@@ -109,12 +111,12 @@ func TestReloadKeepsSelection(t *testing.T) {
 }
 
 func TestWrap(t *testing.T) {
-    lines := wrap("あいうえお\nab", 2*12*scale)
+    lines := wrap("あいうえお\nab", 2*fontSize)
     if got := strings.Join(lines, "/"); got != "あい/うえ/お/ab" {
         t.Error(got)
     }
     // Words stay whole, unless one is longer than a line
-    lines = wrap("one two three abcdefghijkl", 8*6*scale)
+    lines = wrap("one two three abcdefghijkl", 8*fontSize/2)
     if got := strings.Join(lines, "/"); got != "one two/three/abcdefgh/ijkl" {
         t.Error(got)
     }
@@ -138,6 +140,16 @@ func TestPlayFinishedReportsProblems(t *testing.T) {
     for id, want := range map[string]string{"001-gone": "can't start", "002-outside": "no usable exe", "003-none": "app.json"} {
         if err := playFinished(games, id); err == nil || !strings.Contains(err.Error(), want) {
             t.Errorf("%s: %v", id, err)
+        }
+    }
+}
+
+func TestFontHasTheLetters(t *testing.T) {
+    for _, r := range "↑↓…Az09é\\:日本語ゲームがありません。、「」ー指定されたファイルが見つかりません" {
+        for _, g := range text.AppendGlyphs(nil, string(r), letter, nil) {
+            if g.GID == 0 {
+                t.Errorf("the font doesn't have %q", r)
+            }
         }
     }
 }

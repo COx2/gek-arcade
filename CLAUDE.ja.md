@@ -62,7 +62,7 @@ new → 制作 → build → finish → score
 - 手動で記録する項目は `tool/internal/metrics/fields.go`、指標は `values.go` の表で決まる。レポートの文は `words.go` に 3 言語で書く。
 - `launcher/`: 一覧と画面だけ。arcade から起動したときはソースのゲームを遊ぶ。起動と `plays.jsonl` への記録は、内部用の `arcade play <id>` がする。全部入りで入れたときは、自分の `games` フォルダにある完成品を起動し、何も記録しない。
 - Kompou プロジェクトは、ゲームごとに `cabinets/<id>/installer/`、全部入り用に `launcher/installer/` と分かれている。`upgradeCode` も別なので、両方を同時にインストールできる。`launcher/app.json` の `upgradeCode` も変えない。
-- `launcher/cmd/build` は、ゲームをソースからコンパイルし直す。ゲームのフォルダや記録には触れない。全部入りは計測の対象外。ランチャーのフォントを変えたら、`launcher/licenses/` も更新する。
+- `launcher/cmd/build` は、ゲームをソースからコンパイルし直す。ゲームのフォルダや記録には触れない。全部入りは計測の対象外。ランチャーのフォントとそのライセンス文は `launcher/fonts/` にある。変えるときは両方を差し替える。
 - `cabinets/000-template-check/`: template のままの動作確認用。集計しない。
 - `tool/` や `launcher/` を変えたら、`./arcade exec tool go test ./...` と `./arcade exec launcher go test ./...` を通す。
 - `docs/images/pipeline*.svg` は、ビルドシステムの全体図。流れを変えたら、3 つとも更新する。

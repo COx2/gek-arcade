@@ -62,7 +62,7 @@ new → 制作 → build → finish → score
 - 手动记录的项目由 `tool/internal/metrics/fields.go` 中的表决定，指标由 `values.go` 中的表决定。报告的文字以三种语言写在 `words.go` 中。
 - `launcher/`：只负责列表和画面。由 arcade 启动时，运行的是源代码中的游戏，由内部命令 `arcade play <id>` 启动游戏并写入 `plays.jsonl`。通过全部合一的安装包安装时，它启动自己 `games` 文件夹中的成品，不做任何记录。
 - 每个游戏在 `cabinets/<id>/installer/` 中有自己的 Kompou 项目，全部合一的安装包则使用 `launcher/installer/` 中的另一个项目。两者的 `upgradeCode` 不同，因此可以同时安装。`launcher/app.json` 中的 `upgradeCode` 同样不要更改。
-- `launcher/cmd/build` 会从源代码重新编译游戏，不改动游戏的文件夹和记录。全部合一的安装包不计入测量。更换启动器的字体时，也要更新 `launcher/licenses/`。
+- `launcher/cmd/build` 会从源代码重新编译游戏，不改动游戏的文件夹和记录。全部合一的安装包不计入测量。启动器的字体及其许可证文本位于 `launcher/fonts/`，更换时两者要一起替换。
 - `cabinets/000-template-check/`：未经改动的 template，用于验证 arcade 本身，不计入统计。
 - 更改 `tool/` 或 `launcher/` 后，要确保 `./arcade exec tool go test ./...` 和 `./arcade exec launcher go test ./...` 通过。
 - `docs/images/pipeline*.svg` 是构建系统的全貌图。流程有变化时，三份都要更新。

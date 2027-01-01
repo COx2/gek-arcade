@@ -49,11 +49,11 @@ func licenseText(app string, games []string) ([]byte, error) {
         }
     }
 
-    fonts, err := os.ReadFile("licenses/bitmapfont.txt")
+    font, err := os.ReadFile("fonts/OFL.txt")
     if err != nil {
         return nil, err
     }
-    fmt.Fprintf(&b, "\n\n%s\nFonts of the launcher\n%s\n\n%s", line, line, fonts)
+    fmt.Fprintf(&b, "\n\n%s\nDotGothic16, the font of the launcher\n%s\n\n%s", line, line, font)
 
     root, err := exec.Command("go", "env", "GOROOT").Output()
     if err != nil {

@@ -12,15 +12,11 @@ func TestLicenseText(t *testing.T) {
         t.Fatal(err)
     }
     for _, want := range []string{
-        "The Go Authors",         // Go
-        "Apache License",         // Ebitengine
-        "Marcus Geelnard",        // GLFW, from Ebitengine's NOTICE.md
-        "Bigelow & Holmes Inc..", // the Go fonts, used by the game
-        "Kim Jeong-Hwan",         // the fonts inside bitmapfont
-        "M+ BITMAP FONTS",
-        "TakWolf",
-        "Cubic 11",
-        "Lee Minseo",
+        "The Go Authors",                  // Go
+        "Apache License",                  // Ebitengine
+        "Marcus Geelnard",                 // GLFW, from Ebitengine's NOTICE.md
+        "Bigelow & Holmes Inc..",          // the Go fonts, used by the game
+        "The DotGothic16 Project Authors", // the font of the launcher
         "SIL OPEN FONT LICENSE Version 1.1",
     } {
         if !strings.Contains(string(text), want) {
