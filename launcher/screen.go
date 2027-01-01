@@ -95,6 +95,9 @@ func (s *screen) Draw(dst *ebiten.Image) {
     c := m.cabinets[m.selected]
     room := width - margin - detailX
     lines := []string{c.Name, strings.TrimSpace(c.ID + "  " + c.Version), ""}
+    if m.problem != "" {
+        c.Description, c.Controls = "", "" // the error needs the space
+    }
     if c.Description != "" {
         lines = append(lines, c.Description, "")
     }

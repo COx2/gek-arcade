@@ -1,0 +1,12 @@
+{
+  "culture": "ja-JP",
+  "strings": {
+    "Description": "日曜日に作った小さなゲームを集めたランチャー",
+    "Downgrade": "新しいバージョンの [ProductName] がすでにインストールされています。",
+    "Launch": "ランチャーを今すぐ起動する",
+    "Conclusion": "pages/ja/conclusion.txt"
+  },
+  "ui": {
+    "FolderDescription": "変更する場合は「変更」を選んでください。"
+  }
+}

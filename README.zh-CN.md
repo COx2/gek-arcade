@@ -23,6 +23,13 @@
 
 启动器打开后，用 ↑↓ 选择，按 Enter 开始游戏。游玩的时间和时长只保存在本机的 `.local/plays.jsonl` 中，不会发送到任何地方。最高分等存档也保存在 `.local/` 中，因此与通过安装包安装的版本相互独立。
 
+### 不使用本仓库游玩
+
+安装包有两种，都支持 Windows 和 macOS，并且各有独立的 Kompou 项目。
+
+- **单个游戏**：`./arcade build <id>` 根据 `cabinets/<id>/installer/` 生成。
+- **全部合一**：`./arcade pack` 把启动器和所有已完成的游戏放进一个安装包，定义位于 `launcher/installer/`。它不记录游玩情况。游戏的存档位置与单独安装时相同。
+
 ## 制作
 
 | 命令 | 作用 |
@@ -33,6 +40,7 @@
 | `run <id>` | 运行游戏 |
 | `build <id> [windows\|macos\|all]` | 在 `cabinets/<id>/dist/` 中生成安装包 |
 | `finish <id>` | 记录完成。再次运行可补充尚未填写的值 |
+| `pack [windows\|macos\|all] [--check]` | 在 `launcher/dist/` 中生成全部合一的安装包。`--check` 会加入游戏 000，仅供试用 |
 | `score` | 重新生成三种语言的 `SCORES` 和 README 中的游戏列表 |
 | `exec <id\|tool\|launcher> <命令>` | 在该文件夹中运行固定版本的 go 或 kompou |
 | `fmt <id\|tool\|launcher>` | 按本仓库的格式整理 Go 代码 |
@@ -42,7 +50,7 @@
 
 ### 全貌
 
-![gek-arcade 的构建系统：准备工具、从 new 到 score 的每周流程、build 的内部、启动器](docs/images/pipeline.zh-CN.svg)
+![gek-arcade 的构建系统：准备工具、从 new 到 score 的每周流程、build 的内部、全部合一的安装包、启动器](docs/images/pipeline.zh-CN.svg)
 
 ### 金额设置
 

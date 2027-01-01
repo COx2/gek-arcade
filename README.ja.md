@@ -23,6 +23,13 @@ Go も Kompou も、先に入れておく必要はありません。初回だけ
 
 ランチャーが開いたら、↑↓ で選んで Enter で遊びます。遊んだ日時と時間は、手元の `.local/plays.jsonl` にだけ残り、どこにも送信しません。最高点などの保存データも `.local/` に入るので、インストーラーで入れた版とは別の記録になります。
 
+### このリポジトリを使わずに遊ぶ
+
+インストーラーは 2 種類あり、どちらも Windows 用と macOS 用を作れます。Kompou プロジェクトもそれぞれ別です。
+
+- **ゲーム 1 本**: `./arcade build <id>` が `cabinets/<id>/installer/` から作ります。
+- **全部入り**: `./arcade pack` が、ランチャーと完成したゲームすべてを 1 つのインストーラーにまとめます。定義は `launcher/installer/` にあります。プレイの記録は残しません。ゲームの保存データは、単体で入れたときと同じ場所に入ります。
+
 ## 作る
 
 | コマンド | すること |
@@ -33,6 +40,7 @@ Go も Kompou も、先に入れておく必要はありません。初回だけ
 | `run <id>` | ゲームを動かす |
 | `build <id> [windows\|macos\|all]` | インストーラーを `cabinets/<id>/dist/` に作る |
 | `finish <id>` | 完成を記録する。もう一度実行すると、未入力の値を追記できる |
+| `pack [windows\|macos\|all] [--check]` | 全部入りのインストーラーを `launcher/dist/` に作る。`--check` は、試すためだけにゲーム 000 も入れる |
 | `score` | 3 言語の `SCORES` と、README のゲーム一覧を作り直す |
 | `exec <id\|tool\|launcher> <コマンド>` | 固定した go や kompou を、そのフォルダで実行する |
 | `fmt <id\|tool\|launcher>` | Go のコードを、このリポジトリの書式に整える |
@@ -42,7 +50,7 @@ Go も Kompou も、先に入れておく必要はありません。初回だけ
 
 ### 全体像
 
-![gek-arcade のビルドシステム。道具の準備、new から score までの毎週の流れ、build の中身、ランチャー](docs/images/pipeline.ja.svg)
+![gek-arcade のビルドシステム。道具の準備、new から score までの毎週の流れ、build の中身、全部入りのインストーラー、ランチャー](docs/images/pipeline.ja.svg)
 
 ### 金額の設定
 

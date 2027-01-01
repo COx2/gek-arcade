@@ -25,6 +25,13 @@ You don't need to install Go or Kompou first. The first run downloads fixed vers
 
 When the launcher opens, choose a game with ↑↓ and press Enter. When and how long you played is kept only in `.local/plays.jsonl` on your computer, and is never sent anywhere. Saved data, such as best scores, goes into `.local/`, too, so it's separate from that of an installed game.
 
+### Without this repository
+
+There are two kinds of installers for Windows and macOS. Each has a Kompou project of its own.
+
+- **One game**: `./arcade build <id>` makes it from `cabinets/<id>/installer/`.
+- **All in one**: `./arcade pack` puts the launcher and every completed game into one installer, from `launcher/installer/`. It doesn't record any plays. A game keeps its saved data in the same place as when it's installed by itself.
+
 ## Make
 
 | Command | What it does |
@@ -35,6 +42,7 @@ When the launcher opens, choose a game with ↑↓ and press Enter. When and how
 | `run <id>` | Runs the game |
 | `build <id> [windows\|macos\|all]` | Makes the installers in `cabinets/<id>/dist/` |
 | `finish <id>` | Records the completion. Run it again to add values that were still unknown |
+| `pack [windows\|macos\|all] [--check]` | Makes the all-in-one installers in `launcher/dist/`. `--check` adds game 000, only to try them out |
 | `score` | Rebuilds `SCORES` and the lists of games in the READMEs, in all three languages |
 | `exec <id\|tool\|launcher> <command>` | Runs the pinned go or kompou in that folder |
 | `fmt <id\|tool\|launcher>` | Formats the Go code in the style of this repository |
@@ -44,7 +52,7 @@ The weekly routine and the rules for the records are in [CLAUDE.md](CLAUDE.md). 
 
 ### The whole picture
 
-![The build system of gek-arcade: getting the tools, the weekly pipeline from new to score, the inside of build, and the launcher](docs/images/pipeline.svg)
+![The build system of gek-arcade: getting the tools, the weekly pipeline from new to score, the inside of build, the all-in-one installers, and the launcher](docs/images/pipeline.svg)
 
 ### Money
 

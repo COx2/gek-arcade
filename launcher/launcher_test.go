@@ -22,14 +22,14 @@ func put(t *testing.T, root, path, text string) {
 
 func TestScan(t *testing.T) {
     root := t.TempDir()
-    if all, err := scan(root); len(all) != 0 || err != nil {
+    if all, err := scan(filepath.Join(root, "cabinets")); len(all) != 0 || err != nil {
         t.Fatalf("without games: %v, %v", all, err)
     }
     put(t, root, "002-snake/app.json", `{"name":"Snake","version":"0.1.0","exe":"x"}`)
     put(t, root, "002-snake/cabinet.json", `{"description":{"en":"It grows","ja":"のびる"},"controls":{"en":"","ja":"矢印"}}`)
     put(t, root, "001-ring/app.json", `{"name":"Ring"}`)
     put(t, root, "003-broken/app.json", `{`)
-    all, err := scan(root)
+    all, err := scan(filepath.Join(root, "cabinets"))
     if err != nil || len(all) != 3 {
         t.Fatalf("%v, %v", all, err)
     }
@@ -41,7 +41,7 @@ func TestScan(t *testing.T) {
     }
 }
 
-func wait(t *testing.T, m *menu) {
+func settle(t *testing.T, m *menu) {
     t.Helper()
     for range 200 {
         if m.update(); m.playing == "" {
@@ -60,13 +60,13 @@ func TestMenuShowsFailureAndKeepsGoing(t *testing.T) {
     m.move(1)
     m.start()
     m.move(1) // doesn't move while a game is running
-    wait(t, m)
+    settle(t, m)
     if played != "002-b" || m.selected != 1 || !strings.Contains(m.problem, "crashed") {
         t.Errorf("played = %q, menu = %+v", played, m)
     }
     result = nil
     m.start()
-    wait(t, m)
+    settle(t, m)
     if m.problem != "" {
         t.Errorf("the error is still there after a success: %q", m.problem)
     }
@@ -117,5 +117,27 @@ func TestWrap(t *testing.T) {
     lines = wrap("one two three abcdefghijkl", 8*6*scale)
     if got := strings.Join(lines, "/"); got != "one two/three/abcdefgh/ijkl" {
         t.Error(got)
+    }
+}
+
+func TestGamesFolder(t *testing.T) {
+    exe := filepath.Join("x", "GEK Arcade.app", "Contents", "MacOS", "GekArcade")
+    if got := gamesFolder(exe, "darwin"); got != filepath.Join("x", "GEK Arcade.app", "Contents", "Resources", "games") {
+        t.Error(got)
+    }
+    if got := gamesFolder(filepath.Join("x", "GekArcade.exe"), "windows"); got != filepath.Join("x", "games") {
+        t.Error(got)
+    }
+}
+
+func TestPlayFinishedReportsProblems(t *testing.T) {
+    root := t.TempDir()
+    games := filepath.Join(root, "cabinets")
+    put(t, root, "001-gone/app.json", `{"name":"Gone","exe":"Gone"}`)
+    put(t, root, "002-outside/app.json", `{"name":"Outside","exe":"../../evil"}`)
+    for id, want := range map[string]string{"001-gone": "can't start", "002-outside": "no usable exe", "003-none": "app.json"} {
+        if err := playFinished(games, id); err == nil || !strings.Contains(err.Error(), want) {
+            t.Errorf("%s: %v", id, err)
+        }
     }
 }

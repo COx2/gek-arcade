@@ -193,6 +193,72 @@ func (a *app) build(query string, rest []string) error {
     return nil
 }
 
+// pack makes installers with the launcher and all completed games inside, for people who only want to play.
+func (a *app) pack(args []string) error {
+    target, check := "all", false
+    for _, arg := range args {
+        switch arg {
+        case "--check":
+            check = true
+        case "windows", "macos", "all":
+            target = arg
+        default:
+            return fmt.Errorf("pack takes windows, macos or all, and --check, not %q", arg)
+        }
+    }
+    ids, err := cabinet.List(a.root)
+    if err != nil {
+        return err
+    }
+    command := []string{"run", "./cmd/build", target}
+    for _, id := range ids {
+        r, err := a.store.Load(id)
+        if err != nil && !errors.Is(err, fs.ErrNotExist) {
+            return err
+        }
+        if why := leaveOut(r, check); why != "" {
+            fmt.Printf("Leaving out %s: %s\n", id, why)
+            continue
+        }
+        command = append(command, cabinet.Dir(a.root, id))
+    }
+    if len(command) == 3 {
+        return errors.New("there are no completed games to pack yet. To only try the installers, add --check")
+    }
+    dir := filepath.Join(a.root, "launcher")
+    c := a.tools.Command(dir, "go", command...)
+    c.Stdout, c.Stderr = os.Stdout, os.Stderr
+    started := time.Now()
+    if err := c.Run(); err != nil {
+        return fmt.Errorf("can't pack the launcher: %w", err)
+    }
+    files, err := outputs(filepath.Join(dir, "dist"), started)
+    if err != nil {
+        return err
+    }
+    fmt.Printf("\nlauncher/dist/ (%.1f s)\n", time.Since(started).Seconds())
+    for _, o := range files {
+        fmt.Printf("  %6.1f MB  %s\n", float64(o.Bytes)/1e6, o.File)
+    }
+    return nil
+}
+
+// leaveOut returns why a game doesn't go into the pack, or nothing if it does. r is nil without a record.
+func leaveOut(r *metrics.Record, check bool) string {
+    switch {
+    case r == nil:
+        return "its start is not recorded"
+    case r.Excluded != "":
+        if check && r.Excluded == metrics.ForChecking {
+            return ""
+        }
+        return "it isn't a game to share"
+    case r.Status() != metrics.Completed:
+        return metrics.StatusName(r.Status(), lang.En)
+    }
+    return ""
+}
+
 // outputs returns the files this build wrote into dist/, without those of earlier versions.
 func outputs(dist string, since time.Time) ([]metrics.Output, error) {
     entries, err := os.ReadDir(dist)

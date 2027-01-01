@@ -16,6 +16,8 @@ new → 制作 → build → finish → score
 4. `./arcade finish <id>`。按照下文“finish 的提问方式”进行。
 5. `./arcade score`。更新三种语言的 `SCORES` 和 README 中的游戏列表。
 
+要一次分发全部游戏时，运行 `./arcade pack`。每次分发新版本之前，都要提高 `launcher/app.json` 中的 `version`，否则 Windows 不会替换已安装的版本。
+
 ## 规则
 
 - 必须通过 arcade（`run`、`build`、`exec`）使用 go 和 kompou。直接调用会使用系统中的版本，也不会计入测量。
@@ -49,6 +51,7 @@ new → 制作 → build → finish → score
 - `stuck` 的格式是“解决所用分钟数:内容”，重复指定可增加条数。之后补充时，要把想保留的条目全部写上。
 - `finish` 结束时会列出尚未填写的项目。
 - 分发后才知道的值（`recipients`、`players` 等）之后用同一命令补充。完成时间不会改变。
+- `recipients` 和 `installed` 只统计该游戏自己的安装包，不包括全部合一的安装包。`players` 统计以任一方式玩过该游戏的所有人。
 - `verified_os` 只写作者实际运行并确认过的系统。
 
 ## 工作原理
@@ -57,7 +60,9 @@ new → 制作 → build → finish → score
 - `toolchain.env`：固定的版本和哈希值。没有指示就不要更新。更新 Go 之后，要确认 `TEST_TELEMETRY_DIR`（Go 的内部变量，用来避免把统计信息写到仓库之外）仍然有效。
 - 环境变量由 `tool/internal/toolchain/env.go` 生成。`arcade` 和 `bootstrap.ps1` 中也有用于构建 `tool/` 的相同设置，更改时三处要保持一致。
 - 手动记录的项目由 `tool/internal/metrics/fields.go` 中的表决定，指标由 `values.go` 中的表决定。报告的文字以三种语言写在 `words.go` 中。
-- `launcher/`：只负责列表和画面。启动游戏和写入 `plays.jsonl` 由内部命令 `arcade play <id>` 完成。
+- `launcher/`：只负责列表和画面。由 arcade 启动时，运行的是源代码中的游戏，由内部命令 `arcade play <id>` 启动游戏并写入 `plays.jsonl`。通过全部合一的安装包安装时，它启动自己 `games` 文件夹中的成品，不做任何记录。
+- 每个游戏在 `cabinets/<id>/installer/` 中有自己的 Kompou 项目，全部合一的安装包则使用 `launcher/installer/` 中的另一个项目。两者的 `upgradeCode` 不同，因此可以同时安装。`launcher/app.json` 中的 `upgradeCode` 同样不要更改。
+- `launcher/cmd/build` 会从源代码重新编译游戏，不改动游戏的文件夹和记录。全部合一的安装包不计入测量。更换启动器的字体时，也要更新 `launcher/licenses/`。
 - `cabinets/000-template-check/`：未经改动的 template，用于验证 arcade 本身，不计入统计。
 - 更改 `tool/` 或 `launcher/` 后，要确保 `./arcade exec tool go test ./...` 和 `./arcade exec launcher go test ./...` 通过。
 - `docs/images/pipeline*.svg` 是构建系统的全貌图。流程有变化时，三份都要更新。

@@ -1,0 +1,8 @@
+{
+  "name": "GEK Arcade",
+  "exe": "GekArcade",
+  "version": "0.1.0",
+  "maker": "COx2",
+  "identifier": "io.github.cox2.gek-arcade",
+  "upgradeCode": "{116615D8-98C7-4D59-988C-56DA5EA595DC}"
+}

@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 968" width="1000" height="968" role="img" aria-label="gek-arcade のビルドシステムの 4 つの部分。1: コマンドが、固定した Go、Kompou、gek-stack を .toolchain/ にそろえる。2: new、run、build、finish、score の毎週の流れ。各段階がゲームの記録に書き、score がレポートを作る。3: build が、準備、コンパイル、ステージング、パッケージの順にインストーラーを作る。4: ランチャーがゲームを起動し、プレイを記録する。" font-family="system-ui,-apple-system,'Hiragino Sans','Yu Gothic UI','Noto Sans JP',sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1152" width="1000" height="1152" role="img" aria-label="gek-arcade のビルドシステムの 5 つの部分。1: コマンドが、固定した Go、Kompou、gek-stack を .toolchain/ にそろえる。2: new、run、build、finish、score の毎週の流れ。各段階がゲームの記録に書き、score がレポートを作る。3: build が、準備、コンパイル、ステージング、パッケージの順にインストーラーを作る。4: pack が、ランチャーと完成したゲームすべてを別のインストーラーにまとめる。5: ランチャーがゲームを起動し、プレイを記録する。" font-family="system-ui,-apple-system,'Hiragino Sans','Yu Gothic UI','Noto Sans JP',sans-serif">
 <style>
 svg{--d-bg:#fff;--d-ink:#15181b;--d-muted:#5c6166;--d-plain:#ebebe9;--d-mid:#cfd0ce;--d-go:#00add8;--d-ebi:#db5620;--d-kom:#1a47b8;--d-on:#15181b;--d-onk:#fff}
 @media(prefers-color-scheme:dark){svg{--d-bg:#121416;--d-ink:#f1f1ef;--d-muted:#a6a9ac;--d-plain:#26292c;--d-mid:#3d4145;--d-kom:#3361d8}}
 </style>
-<rect width="1000" height="968" fill="var(--d-bg)"/>
+<rect width="1000" height="1152" fill="var(--d-bg)"/>
 <text x="20" y="38" font-size="22" font-weight="700" fill="var(--d-ink)">gek-arcade のビルドシステム</text>
 <rect x="20" y="54" width="14" height="14" fill="var(--d-go)"/>
 <text x="41" y="66" font-size="13" fill="var(--d-muted)">Go</text>
@@ -121,25 +121,49 @@ svg{--d-bg:#fff;--d-ink:#15181b;--d-muted:#5c6166;--d-plain:#ebebe9;--d-mid:#cfd
 <text x="771" y="741" font-size="13" fill="var(--d-onk)">macOS: .pkg、.dmg</text>
 <text x="771" y="759" font-size="13" fill="var(--d-onk)">dist/ に書き出す</text>
 <path d="M735 730H756" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M759 730l-8 -4.5v9Z" fill="var(--d-ink)"/>
-<text x="20" y="828" font-size="18" font-weight="700" fill="var(--d-ink)">4. 遊ぶ</text>
-<text x="20" y="849" font-size="13" fill="var(--d-muted)">arcade を、コマンドなしで起動したとき。</text>
-<rect x="20" y="862" width="219" height="86" fill="var(--d-go)"/>
-<text x="30" y="886" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">arcade</text>
-<text x="30" y="907" font-size="13" fill="var(--d-on)">ランチャーをビルドし、</text>
-<text x="30" y="925" font-size="13" fill="var(--d-on)">起動する</text>
-<rect x="267" y="862" width="219" height="86" fill="var(--d-ebi)"/>
-<text x="277" y="886" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">launcher/</text>
-<text x="277" y="907" font-size="13" fill="var(--d-on)">cabinets/ を一覧にし、</text>
-<text x="277" y="925" font-size="13" fill="var(--d-on)">ゲームを選んでもらう</text>
-<path d="M241 905H262" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M265 905l-8 -4.5v9Z" fill="var(--d-ink)"/>
-<rect x="514" y="862" width="219" height="86" fill="var(--d-ebi)"/>
-<text x="524" y="886" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">arcade play &lt;id&gt;</text>
-<text x="524" y="907" font-size="13" fill="var(--d-on)">ゲームを、別の</text>
-<text x="524" y="925" font-size="13" fill="var(--d-on)">プロセスで動かす</text>
-<path d="M488 905H509" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M512 905l-8 -4.5v9Z" fill="var(--d-ink)"/>
-<rect x="761.75" y="862.75" width="217.5" height="84.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="771" y="886" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">.local/plays.jsonl</text>
-<text x="771" y="907" font-size="13" fill="var(--d-ink)">遊んだ日時と時間。</text>
-<text x="771" y="925" font-size="13" fill="var(--d-ink)">外部には送信しない</text>
-<path d="M735 905H756" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M759 905l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<text x="20" y="828" font-size="18" font-weight="700" fill="var(--d-ink)">4. 全部入り: pack</text>
+<text x="20" y="849" font-size="13" fill="var(--d-muted)">3 で作る各ゲームのインストーラーとは別に、launcher/ の Kompou プロジェクトから、全部入りのものを作る。</text>
+<rect x="20" y="862" width="219" height="104" fill="var(--d-plain)"/>
+<text x="30" y="886" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">arcade pack</text>
+<text x="30" y="907" font-size="13" fill="var(--d-ink)">記録を見て、</text>
+<text x="30" y="925" font-size="13" fill="var(--d-ink)">完成しているゲームを</text>
+<text x="30" y="943" font-size="13" fill="var(--d-ink)">選ぶ</text>
+<rect x="267" y="862" width="219" height="104" fill="var(--d-go)"/>
+<text x="277" y="886" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">go build</text>
+<text x="277" y="907" font-size="13" fill="var(--d-on)">ランチャーと、選んだ</text>
+<text x="277" y="925" font-size="13" fill="var(--d-on)">ゲームすべて。Windows 用と</text>
+<text x="277" y="943" font-size="13" fill="var(--d-on)">macOS 用</text>
+<path d="M241 914H262" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M265 914l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="514.75" y="862.75" width="217.5" height="102.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="524" y="886" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">launcher/build/</text>
+<text x="524" y="907" font-size="13" fill="var(--d-ink)">ランチャー、games/、</text>
+<text x="524" y="925" font-size="13" fill="var(--d-ink)">すべてのライセンス文</text>
+<path d="M488 914H509" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M512 914l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="761" y="862" width="219" height="104" fill="var(--d-kom)"/>
+<text x="771" y="886" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-onk)">kompou build</text>
+<text x="771" y="907" font-size="13" fill="var(--d-onk)">Windows: .msi（英語、日本語）</text>
+<text x="771" y="925" font-size="13" fill="var(--d-onk)">macOS: .pkg、.dmg</text>
+<text x="771" y="943" font-size="13" fill="var(--d-onk)">launcher/dist/ に書き出す</text>
+<path d="M735 914H756" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M759 914l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<text x="20" y="1012" font-size="18" font-weight="700" fill="var(--d-ink)">5. 遊ぶ</text>
+<text x="20" y="1033" font-size="13" fill="var(--d-muted)">arcade を、コマンドなしで起動したとき。</text>
+<rect x="20" y="1046" width="219" height="86" fill="var(--d-go)"/>
+<text x="30" y="1070" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">arcade</text>
+<text x="30" y="1091" font-size="13" fill="var(--d-on)">ランチャーをビルドし、</text>
+<text x="30" y="1109" font-size="13" fill="var(--d-on)">起動する</text>
+<rect x="267" y="1046" width="219" height="86" fill="var(--d-ebi)"/>
+<text x="277" y="1070" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">launcher/</text>
+<text x="277" y="1091" font-size="13" fill="var(--d-on)">cabinets/ を一覧にし、</text>
+<text x="277" y="1109" font-size="13" fill="var(--d-on)">ゲームを選んでもらう</text>
+<path d="M241 1089H262" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M265 1089l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="514" y="1046" width="219" height="86" fill="var(--d-ebi)"/>
+<text x="524" y="1070" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">arcade play &lt;id&gt;</text>
+<text x="524" y="1091" font-size="13" fill="var(--d-on)">ゲームを、別の</text>
+<text x="524" y="1109" font-size="13" fill="var(--d-on)">プロセスで動かす</text>
+<path d="M488 1089H509" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M512 1089l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="761.75" y="1046.75" width="217.5" height="84.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="771" y="1070" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">.local/plays.jsonl</text>
+<text x="771" y="1091" font-size="13" fill="var(--d-ink)">遊んだ日時と時間。</text>
+<text x="771" y="1109" font-size="13" fill="var(--d-ink)">外部には送信しない</text>
+<path d="M735 1089H756" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M759 1089l-8 -4.5v9Z" fill="var(--d-ink)"/>
 </svg>

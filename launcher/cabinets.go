@@ -1,10 +1,8 @@
 package main
 
 import (
-    "encoding/json"
     "errors"
     "io/fs"
-    "os"
     "path/filepath"
 )
 
@@ -18,9 +16,9 @@ type cabinet struct {
     Problem     string // why the settings can't be read
 }
 
-// scan reads cabinets/*/app.json in the order of the numbers. A broken game stays in the list, so that the reason can be seen.
-func scan(root string) ([]cabinet, error) {
-    files, err := filepath.Glob(filepath.Join(root, "cabinets", "*", "app.json"))
+// scan reads <dir>/*/app.json in the order of the numbers. A broken game stays in the list, so that the reason can be seen.
+func scan(dir string) ([]cabinet, error) {
+    files, err := filepath.Glob(filepath.Join(dir, "*", "app.json"))
     if err != nil {
         return nil, err
     }
@@ -53,12 +51,4 @@ func pick(texts map[string]string) string {
         }
     }
     return ""
-}
-
-func load(file string, v any) error {
-    b, err := os.ReadFile(file)
-    if err != nil {
-        return err
-    }
-    return json.Unmarshal(b, v)
 }

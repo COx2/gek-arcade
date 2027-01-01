@@ -38,14 +38,14 @@ func TestAskLeavesLaterValuesForNextTime(t *testing.T) {
     if err := ask(strings.NewReader("completed\nunfinished\n"+strings.Repeat("\n", 50)), &out, r, true); err != nil {
         t.Fatal(err)
     }
-    if strings.Contains(out.String(), "How many people you gave it to") {
+    if strings.Contains(out.String(), "How many people you gave its own installer to") {
         t.Error("the first finish asked for a value known only after sharing")
     }
     out.Reset()
     if err := ask(strings.NewReader(strings.Repeat("\n", 50)), &out, r, false); err != nil {
         t.Fatal(err)
     }
-    if !strings.Contains(out.String(), "How many people you gave it to") {
+    if !strings.Contains(out.String(), "How many people you gave its own installer to") {
         t.Error("the second finish doesn't ask for the values known after sharing")
     }
 }

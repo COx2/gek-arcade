@@ -49,9 +49,9 @@ var Fields = []Field{
     {Key: "license_limits", Ask: "License limits on selling it", Kind: Text},
     {Key: "strengths", Ask: "Strengths that other stacks lack", Kind: Text},
 
-    {Key: "recipients", Ask: "How many people you gave it to", Kind: Count, Later: true},
-    {Key: "installed", Ask: "How many installed it", Kind: Count, Later: true},
-    {Key: "players", Ask: "How many played it", Kind: Count, Later: true},
+    {Key: "recipients", Ask: "How many people you gave its own installer to (without the all-in-one)", Kind: Count, Later: true},
+    {Key: "installed", Ask: "How many of them installed it", Kind: Count, Later: true},
+    {Key: "players", Ask: "How many played it, in any way", Kind: Count, Later: true},
     {Key: "os_blocked", Ask: "How many were stopped by a warning of the OS", Kind: Count, Later: true},
     {Key: "replay_asked", Ask: "How many answered whether they want to play again", Kind: Count, Later: true},
     {Key: "replay_yes", Ask: "How many of them want to play again", Kind: Count, Later: true},

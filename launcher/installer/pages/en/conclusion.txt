@@ -1,0 +1,3 @@
+The arcade is installed.
+
+Open GEK Arcade from the Applications folder, choose a game and play.

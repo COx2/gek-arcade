@@ -14,6 +14,8 @@ new → make the game → build → finish → score
 4. `./arcade finish <id>`. Follow "Asking for finish" below.
 5. `./arcade score`. This updates `SCORES` and the lists of games in the READMEs, in all three languages.
 
+To share everything at once, run `./arcade pack`. Raise `version` in `launcher/app.json` before sharing each new pack, or Windows won't replace the installed one.
+
 ## Rules
 
 - Always use go and kompou through arcade (`run`, `build`, `exec`). Calling them directly would use the system's versions and escape the measurements.
@@ -47,6 +49,7 @@ Run in a terminal, `finish` asks its questions interactively. When Claude record
 - `stuck` is "minutes until solved:what happened", and repeating it adds more items. When adding to it later, pass all the items you want to keep.
 - `finish` ends with a list of what hasn't been entered yet.
 - Add the values known only after sharing (`recipients`, `players` and so on) later with the same command. The time of completion doesn't change.
+- `recipients` and `installed` count only the game's own installer, not the all-in-one. `players` counts everyone who played the game, in either way.
 - In `verified_os`, list only the OSes on which the author actually ran the game.
 
 ## How it works
@@ -55,7 +58,9 @@ Run in a terminal, `finish` asks its questions interactively. When Claude record
 - `toolchain.env`: pinned versions and hashes. Don't update it unless asked. After updating Go, check that `TEST_TELEMETRY_DIR` still works (an internal variable of Go, used to keep its statistics inside the repository).
 - `tool/internal/toolchain/env.go` makes the environment variables. `arcade` and `bootstrap.ps1` have the same settings for building `tool/`. Keep the three in line.
 - The tables in `tool/internal/metrics/fields.go` (values entered by hand) and `values.go` (metrics) decide what is recorded. The words of the report are in `words.go`, in three languages.
-- `launcher/`: only the list and the screen. The internal command `arcade play <id>` starts the game and writes `plays.jsonl`.
+- `launcher/`: only the list and the screen. Started by arcade, it plays the sources: the internal command `arcade play <id>` starts the game and writes `plays.jsonl`. Installed from a pack, it starts the finished programs in its folder `games` and records nothing.
+- Each game has its own Kompou project in `cabinets/<id>/installer/`, and the all-in-one has another in `launcher/installer/`. They don't share an `upgradeCode`, so both can be installed side by side. Never change the one in `launcher/app.json`, either.
+- `launcher/cmd/build` compiles the games again from their sources and doesn't touch their folders or records. Packs aren't part of the measurements. When the font of the launcher changes, update `launcher/licenses/`, too.
 - `cabinets/000-template-check/`: the unchanged template, for checking arcade itself. It isn't counted.
 - After changing `tool/` or `launcher/`, make sure `./arcade exec tool go test ./...` and `./arcade exec launcher go test ./...` pass.
 - `docs/images/pipeline*.svg` show the whole build system. When the flow changes, update all three.

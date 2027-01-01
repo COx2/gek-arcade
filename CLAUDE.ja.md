@@ -16,6 +16,8 @@ new → 制作 → build → finish → score
 4. `./arcade finish <id>`。下の「finish の聞き方」に従う。
 5. `./arcade score`。3 言語の `SCORES` と README のゲーム一覧が更新される。
 
+全部まとめて渡すときは `./arcade pack`。新しい版を渡す前に、毎回 `launcher/app.json` の `version` を上げる。上げないと、Windows ではインストール済みの版が置き換わらない。
+
 ## 守ること
 
 - go と kompou は必ず arcade 経由で使う（`run`、`build`、`exec`）。直接呼ぶと、システムの版が使われ、計測からも漏れる。
@@ -49,6 +51,7 @@ new → 制作 → build → finish → score
 - `stuck` は「解決までの分:内容」で、繰り返すと件数が増える。追記のときも、残したい分をすべて指定する。
 - まだ入力していない項目は、`finish` の最後に一覧で表示される。
 - 配布後に分かる値（`recipients`、`players` など）は、同じコマンドで後から追記する。完成時刻は変わらない。
+- `recipients` と `installed` は、そのゲーム単体のインストーラーだけを数え、全部入りは含めない。`players` は、どちらの方法でも、そのゲームを遊んだ人をすべて数える。
 - `verified_os` は、作者が実際に動かして確かめた OS だけを書く。
 
 ## 仕組み
@@ -57,7 +60,9 @@ new → 制作 → build → finish → score
 - `toolchain.env`: 固定バージョンとハッシュ。指示なしに更新しない。Go を更新したら、`TEST_TELEMETRY_DIR`（Go 内部の変数。統計をリポジトリの外に書かせないために使う）がまだ効くか確かめる。
 - 環境変数は `tool/internal/toolchain/env.go` で組み立てる。`arcade` と `bootstrap.ps1` にも、`tool/` をビルドするための同じ設定がある。変えるときは 3 か所をそろえる。
 - 手動で記録する項目は `tool/internal/metrics/fields.go`、指標は `values.go` の表で決まる。レポートの文は `words.go` に 3 言語で書く。
-- `launcher/`: 一覧と画面だけ。ゲームの起動と `plays.jsonl` への記録は、内部用の `arcade play <id>` がする。
+- `launcher/`: 一覧と画面だけ。arcade から起動したときはソースのゲームを遊ぶ。起動と `plays.jsonl` への記録は、内部用の `arcade play <id>` がする。全部入りで入れたときは、自分の `games` フォルダにある完成品を起動し、何も記録しない。
+- Kompou プロジェクトは、ゲームごとに `cabinets/<id>/installer/`、全部入り用に `launcher/installer/` と分かれている。`upgradeCode` も別なので、両方を同時にインストールできる。`launcher/app.json` の `upgradeCode` も変えない。
+- `launcher/cmd/build` は、ゲームをソースからコンパイルし直す。ゲームのフォルダや記録には触れない。全部入りは計測の対象外。ランチャーのフォントを変えたら、`launcher/licenses/` も更新する。
 - `cabinets/000-template-check/`: template のままの動作確認用。集計しない。
 - `tool/` や `launcher/` を変えたら、`./arcade exec tool go test ./...` と `./arcade exec launcher go test ./...` を通す。
 - `docs/images/pipeline*.svg` は、ビルドシステムの全体図。流れを変えたら、3 つとも更新する。
