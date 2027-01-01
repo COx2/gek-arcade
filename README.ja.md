@@ -2,7 +2,7 @@
 
 [English](README.md) | 日本語 | [简体中文](README.zh-CN.md)
 
-毎週日曜日に 1 本ずつ、小さなゲームを足していく「ゲーセン」です。gek-stack（Go + Ebitengine + Kompou）でどれだけ楽に、安く、人に遊んでもらえるかを測る実験も兼ねています。結果は [SCORES](SCORES.ja.md) にあります。
+毎週日曜日に 1 本ずつ、小さなゲームを足していく「ゲームセンター」です。gek-stack（Go + Ebitengine + Kompou）でどれだけ楽に、安く、人に遊んでもらえるかを測る実験も兼ねています。結果は [SCORES](SCORES.ja.md) にあります。
 
 ## ゲーム一覧
 
