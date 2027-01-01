@@ -12,7 +12,10 @@ One small game joins the arcade every Sunday. It's also an experiment: how easil
 
 <!-- games:start -->
 
-None yet. Look forward to the first Sunday.
+| Folder | Game | About | Status |
+| --- | --- | --- | --- |
+| [001-rv-8](cabinets/001-rv-8/) | RV-8 | Reversi on a small synthesizer. The board is a sequencer that plays your discs, and the 64 windows of a town by the water show them as well. | Completed |
+| [002-reversi-overdrive](cabinets/002-reversi-overdrive/) | Reversi Overdrive | 3D reversi with far too many effects. Discs fall like meteors, lightning turns the others over, and chains (3 links a game) go on from there. The music gets wilder to the end. It has bright flashes; C makes it calm. | Completed |
 
 <!-- games:end -->
 

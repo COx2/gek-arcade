@@ -10,9 +10,9 @@
   },
   "template_hash": "c187eb924e12858df0264bb4d8b8cbdc9e850a5d70375007c1d1df4fd4ddcfbe",
   "started_at": "2027-01-01T15:03:36+09:00",
-  "playable_at": null,
-  "dist_at": "2027-01-01T15:13:08+09:00",
-  "finished_at": null,
+  "playable_at": "2027-01-01T20:59:19+09:00",
+  "dist_at": "2027-01-01T21:00:03+09:00",
+  "finished_at": "2027-01-01T21:02:44+09:00",
   "compile_failures": 0,
   "builds": [
     {
@@ -72,29 +72,76 @@
           "bytes": 8434
         }
       ]
+    },
+    {
+      "at": "2027-01-01T20:59:46+09:00",
+      "on": "windows/amd64",
+      "target": "all",
+      "ok": true,
+      "seconds": 17.7,
+      "outputs": [
+        {
+          "file": "RV8-0.1.0-macos-universal.dmg",
+          "bytes": 7375732
+        },
+        {
+          "file": "RV8-0.1.0-macos-universal.pkg",
+          "bytes": 7410002
+        },
+        {
+          "file": "RV8-0.1.0-windows-x64-en.msi",
+          "bytes": 4509696
+        },
+        {
+          "file": "RV8-0.1.0-windows-x64-ja.msi",
+          "bytes": 4509696
+        },
+        {
+          "file": "Uninstall RV8-0.1.0-macos-universal.pkg",
+          "bytes": 8434
+        }
+      ]
     }
   ],
   "startup_ms": [
+    1467,
     1346,
     1455
   ],
   "manual": {
-    "ai_models": null,
-    "cut_scope": null,
+    "ai_models": [
+      "claude-opus-5-6"
+    ],
+    "cut_scope": "",
     "fun": null,
     "installed": null,
-    "known_bugs": null,
+    "known_bugs": 0,
     "license_limits": null,
     "os_blocked": null,
-    "outcome": null,
+    "outcome": "completed",
     "players": null,
     "recipients": null,
     "replay_asked": null,
     "replay_yes": null,
     "size": null,
     "strengths": null,
-    "stuck": null,
-    "verified_os": null,
-    "work_hours": null
+    "stuck": [
+      {
+        "minutes": 2,
+        "what": "only 27 fps, because every vector path was a separate GPU job"
+      },
+      {
+        "minutes": 3,
+        "what": "dragging the three-way knobs felt wrong"
+      },
+      {
+        "minutes": 21,
+        "what": "broken sound in the WebView"
+      }
+    ],
+    "verified_os": [
+      "windows"
+    ],
+    "work_hours": 0.7
   }
 }
