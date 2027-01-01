@@ -28,21 +28,23 @@ func (a *app) versions() metrics.Versions {
     return metrics.Versions{GekStack: a.tools.GekStack(), Go: a.tools.GoVersion(), Kompou: a.tools.KompouVersion()}
 }
 
-func (a *app) new(args []string) error {
-    excluded, name := "", ""
+// nextGame reads the arguments of new and returns the ID of the game to make.
+func (a *app) nextGame(args []string) (id, excluded string, err error) {
+    name := ""
     for _, arg := range args {
         if arg == "--check" {
             excluded = metrics.ForChecking
         } else if name == "" {
             name = arg
         } else {
-            return fmt.Errorf("unexpected argument %q", arg)
+            return "", "", fmt.Errorf("unexpected argument %q", arg)
         }
     }
-    id, err := cabinet.NextID(a.root, name, excluded != "")
-    if err != nil {
-        return err
-    }
+    id, err = cabinet.NextID(a.root, name, excluded != "")
+    return id, excluded, err
+}
+
+func (a *app) new(id, excluded string) error {
     started := time.Now()
     if err := cabinet.Create(a.root, a.tools.Template(), a.tools.Dir("tmp"), id); err != nil {
         return err
@@ -63,11 +65,7 @@ func (a *app) record(id, excluded string, started time.Time) error {
     return a.store.Save(metrics.NewRecord(id, a.versions(), hash, excluded, started))
 }
 
-func (a *app) start(query string) error {
-    id, err := cabinet.Find(a.root, query)
-    if err != nil {
-        return err
-    }
+func (a *app) start(id string) error {
     r, err := a.store.Load(id)
     if err == nil {
         fmt.Printf("%s was already started at %s. Nothing has changed.\n", id, r.StartedAt.Format("2006-01-02 15:04"))
@@ -83,30 +81,25 @@ func (a *app) start(query string) error {
     return nil
 }
 
-// loadForMeasuring loads the game and its record. Without a record it returns nil, and the game runs unmeasured.
-func (a *app) loadForMeasuring(query string) (string, *metrics.Record, error) {
-    id, err := cabinet.Find(a.root, query)
-    if err != nil {
-        return "", nil, err
-    }
+// loadForMeasuring loads the record of a game. Without a record it returns nil, and the game runs unmeasured.
+func (a *app) loadForMeasuring(id string) (*metrics.Record, error) {
     r, err := a.store.Load(id)
     if errors.Is(err, fs.ErrNotExist) {
         fmt.Fprintf(os.Stderr, "Note: the start of %s is not recorded, so nothing is measured (arcade start %s)\n", id, id)
-        return id, nil, nil
+        return nil, nil
     }
     if err != nil {
-        return "", nil, err
+        return nil, err
     }
     if r.FinishedAt != nil {
         fmt.Fprintf(os.Stderr, "%s is already finished, so its measurements stay as they are.\n", id)
-        return id, nil, nil
+        return nil, nil
     }
-    return id, r, nil
+    return r, nil
 }
 
-func (a *app) run(query string) error {
-    id, _, err := a.loadForMeasuring(query)
-    if err != nil {
+func (a *app) run(id string) error {
+    if _, err := a.loadForMeasuring(id); err != nil {
         return err
     }
     hash, err := cabinet.CodeHash(cabinet.Dir(a.root, id)) // checked first, so that edits during the play don't count
@@ -139,11 +132,7 @@ func (a *app) update(id string, change func(*metrics.Record)) error {
     return a.store.Save(r)
 }
 
-func (a *app) play(query string) error {
-    id, err := cabinet.Find(a.root, query)
-    if err != nil {
-        return err
-    }
+func (a *app) play(id string) error {
     exe, err := play.Compile(a.tools, id)
     if err != nil {
         return err
@@ -152,16 +141,20 @@ func (a *app) play(query string) error {
     return errors.Join(err, play.Log(a.root, id, result, err))
 }
 
-func (a *app) build(query string, rest []string) error {
-    target := "all"
-    if len(rest) > 0 {
-        target = rest[0]
+// buildTarget returns the OS to build for, from what follows the game in the arguments of build.
+func buildTarget(rest []string) (string, error) {
+    if len(rest) == 0 {
+        return "all", nil
     }
-    if target != "all" && target != "windows" && target != "macos" {
-        return fmt.Errorf("the OS to build for must be windows, macos or all, not %q", target)
+    switch rest[0] {
+    case "windows", "macos", "all":
+        return rest[0], nil
     }
-    id, _, err := a.loadForMeasuring(query)
-    if err != nil {
+    return "", fmt.Errorf("the OS to build for must be windows, macos or all, not %q", rest[0])
+}
+
+func (a *app) build(id, target string) error {
+    if _, err := a.loadForMeasuring(id); err != nil {
         return err
     }
     dir := cabinet.Dir(a.root, id)
@@ -193,37 +186,48 @@ func (a *app) build(query string, rest []string) error {
     return nil
 }
 
-// pack makes installers with the launcher and all completed games inside, for people who only want to play.
-// With --unfinished, the games that are not completed go in, too.
-func (a *app) pack(args []string) error {
-    target, check, all := "all", false, false
+// packOptions are the arguments of pack.
+type packOptions struct {
+    target     string // windows, macos or all
+    check      bool   // adds the game for checking arcade
+    unfinished bool   // adds the games that are not completed
+}
+
+func readPackOptions(args []string) (packOptions, error) {
+    o := packOptions{target: "all"}
     for _, arg := range args {
         switch arg {
         case "--check":
-            check = true
+            o.check = true
         case "--unfinished":
-            all = true
+            o.unfinished = true
         case "windows", "macos", "all":
-            target = arg
+            o.target = arg
         default:
-            return fmt.Errorf("pack takes windows, macos or all, --unfinished and --check, not %q", arg)
+            return o, fmt.Errorf("pack takes windows, macos or all, --unfinished and --check, not %q", arg)
         }
     }
+    return o, nil
+}
+
+// pack makes installers with the launcher and all completed games inside, for people who only want to play.
+// With --unfinished, the games that are not completed go in, too.
+func (a *app) pack(o packOptions) error {
     ids, err := cabinet.List(a.root)
     if err != nil {
         return err
     }
-    command := []string{"run", "./cmd/build", target}
+    command := []string{"run", "./cmd/build", o.target}
     for _, id := range ids {
         r, err := a.store.Load(id)
         if err != nil && !errors.Is(err, fs.ErrNotExist) {
             return err
         }
-        if why := leaveOut(r, check, all); why != "" {
+        if why := leaveOut(r, o.check, o.unfinished); why != "" {
             fmt.Printf("Leaving out %s: %s\n", id, why)
             continue
         }
-        if why := leaveOut(r, check, false); why != "" {
+        if why := leaveOut(r, o.check, false); why != "" {
             fmt.Printf("Adding %s, which is not completed: %s\n", id, why)
         }
         command = append(command, cabinet.Dir(a.root, id))
@@ -312,11 +316,7 @@ func (a *app) fmt(where string) error {
     return err
 }
 
-func (a *app) exec(where string, command []string) error {
-    dir, err := a.folder(where)
-    if err != nil {
-        return err
-    }
+func (a *app) exec(dir string, command []string) error {
     c := a.tools.Command(dir, command[0], command[1:]...)
     c.Stdin, c.Stdout, c.Stderr = os.Stdin, os.Stdout, os.Stderr
     return c.Run()

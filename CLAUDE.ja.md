@@ -56,7 +56,8 @@ new → 制作 → build → finish → score
 
 ## 仕組み
 
-- `arcade` / `arcade.cmd` + `tool/bootstrap.ps1`: 固定した Go を用意し、`tool/` をビルドして呼ぶだけ。処理は `tool/`（標準ライブラリだけの Go）に書く。
+- `arcade` / `arcade.cmd` + `tool/bootstrap.ps1`: コマンド名を確かめ、固定した Go を用意し、`tool/` をビルドして呼ぶだけ（`clean` もここで行う）。処理は `tool/`（標準ライブラリだけの Go）に書く。
+- コマンドは `tool/main.go` の表にある。追加するときは、`arcade` と `bootstrap.ps1` の一覧にも名前を足す。引数の検査は `check` に書き、Kompou と gek-stack をダウンロードする前に済ませる。
 - `toolchain.env`: 固定バージョンとハッシュ。指示なしに更新しない。Go を更新したら、`TEST_TELEMETRY_DIR`（Go 内部の変数。統計をリポジトリの外に書かせないために使う）がまだ効くか確かめる。
 - 環境変数は `tool/internal/toolchain/env.go` で組み立てる。`arcade` と `bootstrap.ps1` にも、`tool/` をビルドするための同じ設定がある。変えるときは 3 か所をそろえる。
 - 手動で記録する項目は `tool/internal/metrics/fields.go`、指標は `values.go` の表で決まる。レポートの文は `words.go` に 3 言語で書く。

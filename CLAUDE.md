@@ -54,7 +54,8 @@ Run in a terminal, `finish` asks its questions interactively. When Claude record
 
 ## How it works
 
-- `arcade` / `arcade.cmd` + `tool/bootstrap.ps1`: only get the pinned Go, build `tool/` and call it. Everything else goes into `tool/` (Go, standard library only).
+- `arcade` / `arcade.cmd` + `tool/bootstrap.ps1`: only check the name of the command, get the pinned Go, build `tool/` and call it (and do `clean`). Everything else goes into `tool/` (Go, standard library only).
+- The commands are in the table in `tool/main.go`. When you add one, add its name to the lists in `arcade` and `bootstrap.ps1`, too. Put checks of the arguments in `check`, so that they run before Kompou and gek-stack are downloaded.
 - `toolchain.env`: pinned versions and hashes. Don't update it unless asked. After updating Go, check that `TEST_TELEMETRY_DIR` still works (an internal variable of Go, used to keep its statistics inside the repository).
 - `tool/internal/toolchain/env.go` makes the environment variables. `arcade` and `bootstrap.ps1` have the same settings for building `tool/`. Keep the three in line.
 - The tables in `tool/internal/metrics/fields.go` (values entered by hand) and `values.go` (metrics) decide what is recorded. The words of the report are in `words.go`, in three languages.

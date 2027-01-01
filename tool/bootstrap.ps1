@@ -1,4 +1,4 @@
-# Gets the pinned Go on first use and builds tool/ into .toolchain\bin\arcade.exe. Called by arcade.cmd.
+# Gets the pinned Go on first use and builds tool/ into .toolchain\bin\arcade.exe. Called by arcade.cmd, which passes the name of the command, and by arcade.
 # Keep this file in ASCII: Windows PowerShell 5.1 reads files without a BOM in the system's code page.
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue" # the progress bar makes downloads far slower in 5.1
@@ -21,6 +21,13 @@ function Get-Sha256([string] $path) {
   $stream = [IO.File]::OpenRead($path)
   try { return [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($stream)).Replace("-", "").ToLower() }
   finally { $stream.Close() }
+}
+
+# Stop at a typo before getting Go. The same names as in arcade and in tool/main.go, which checks everything else.
+# This reads $args, because param() would take a command such as -h for the name of a parameter.
+$commands = "setup new start run play build finish pack score exec fmt clean help -h --help"
+if ($args.Count -gt 0 -and $args[0] -ne "" -and $commands.Split(" ") -cnotcontains $args[0]) {
+  Fail "unknown command `"$($args[0])`". The commands are: $commands"
 }
 
 $goVersion = Get-Pin "GO_VERSION"

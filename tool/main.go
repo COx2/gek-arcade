@@ -9,6 +9,7 @@ import (
     "os/exec"
     "path/filepath"
 
+    "gek-arcade/tool/internal/cabinet"
     "gek-arcade/tool/internal/metrics"
     "gek-arcade/tool/internal/toolchain"
 )
@@ -71,61 +72,84 @@ func run(args []string) error {
         return err
     }
     a := &app{root: root, tools: tools, store: metrics.Store{Dir: filepath.Join(root, "metrics")}}
+    return a.do(args)
+}
 
+// command is one command of arcade with its arguments already filled in.
+type command struct {
+    least, most int          // how many arguments it takes
+    noTools     bool         // works without the tools in .toolchain/
+    check       func() error // looks at the arguments before the tools are downloaded. nil if there is nothing to look at
+    run         func() error
+}
+
+// commands returns all commands by name. arcade and bootstrap.ps1 list the same names, to stop at a typo before getting Go.
+func (a *app) commands(args []string) map[string]command {
+    var id, dir, target, excluded string
+    var pack packOptions
+    find := func() (err error) {
+        id, err = cabinet.Find(a.root, args[0])
+        return err
+    }
+    help := command{most: 1000, noTools: true, run: func() error {
+        fmt.Print(usage)
+        return nil
+    }}
+    return map[string]command{
+        "":       {run: a.launcher},
+        "help":   help,
+        "-h":     help,
+        "--help": help,
+        "setup":  {run: a.setup},
+        "new": {least: 1, most: 2, check: func() (err error) {
+            id, excluded, err = a.nextGame(args)
+            return err
+        }, run: func() error { return a.new(id, excluded) }},
+        "start": {least: 1, most: 1, check: find, run: func() error { return a.start(id) }},
+        "run":   {least: 1, most: 1, check: find, run: func() error { return a.run(id) }},
+        "play":  {least: 1, most: 1, check: find, run: func() error { return a.play(id) }}, // for the launcher. Adds the play to plays.jsonl
+        "build": {least: 1, most: 2, check: func() (err error) {
+            if target, err = buildTarget(args[1:]); err != nil {
+                return err
+            }
+            return find()
+        }, run: func() error { return a.build(id, target) }},
+        "finish": {least: 1, most: 1000, noTools: true, run: func() error { return a.finish(args[0], args[1:]) }},
+        "pack": {most: 3, check: func() (err error) {
+            pack, err = readPackOptions(args)
+            return err
+        }, run: func() error { return a.pack(pack) }},
+        "score": {noTools: true, run: a.score}, // only reads records
+        "exec": {least: 2, most: 1000, check: func() (err error) {
+            dir, err = a.folder(args[0])
+            return err
+        }, run: func() error { return a.exec(dir, args[1:]) }},
+        "fmt": {least: 1, most: 1, noTools: true, run: func() error { return a.fmt(args[0]) }},
+    }
+}
+
+// do checks the arguments, gets the missing tools only if the arguments are fine, and runs the command.
+func (a *app) do(args []string) error {
     name := ""
     if len(args) > 0 {
         name, args = args[0], args[1:]
     }
-    need := func(least, most int) error {
-        if len(args) < least || len(args) > most {
-            return fmt.Errorf("wrong number of arguments\n\n%s", usage)
-        }
-        return nil
-    }
-    switch name {
-    case "help", "-h", "--help":
-        fmt.Print(usage)
-        return nil
-    case "score": // only reads records, so it needs no tools
-        if err := need(0, 0); err != nil {
-            return err
-        }
-        return a.score()
-    case "fmt":
-        if err := need(1, 1); err != nil {
-            return err
-        }
-        return a.fmt(args[0])
-    case "finish":
-        if err := need(1, 1000); err != nil {
-            return err
-        }
-        return a.finish(args[0], args[1:])
-    }
-
-    commands := map[string]struct {
-        least, most int
-        run         func() error
-    }{
-        "":      {0, 0, a.launcher},
-        "setup": {0, 0, a.setup},
-        "new":   {1, 2, func() error { return a.new(args) }},
-        "start": {1, 1, func() error { return a.start(args[0]) }},
-        "run":   {1, 1, func() error { return a.run(args[0]) }},
-        "play":  {1, 1, func() error { return a.play(args[0]) }}, // for the launcher. Adds the play to plays.jsonl
-        "build": {1, 2, func() error { return a.build(args[0], args[1:]) }},
-        "pack":  {0, 3, func() error { return a.pack(args) }},
-        "exec":  {2, 1000, func() error { return a.exec(args[0], args[1:]) }},
-    }
-    c, ok := commands[name]
+    c, ok := a.commands(args)[name]
     if !ok {
         return fmt.Errorf("unknown command %q\n\n%s", name, usage)
     }
-    if err := need(c.least, c.most); err != nil {
-        return err
+    if len(args) < c.least || len(args) > c.most {
+        return fmt.Errorf("wrong number of arguments\n\n%s", usage)
     }
-    if err := tools.Ensure(); err != nil {
-        return err
+    if c.check != nil {
+        if err := c.check(); err != nil {
+            return err
+        }
+    }
+    if !c.noTools {
+        if err := a.tools.Ensure(); err != nil {
+            return err
+        }
     }
     return c.run()
 }

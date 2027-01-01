@@ -56,7 +56,8 @@ new → 制作 → build → finish → score
 
 ## 工作原理
 
-- `arcade` / `arcade.cmd` + `tool/bootstrap.ps1`：只负责准备固定版本的 Go，构建并调用 `tool/`。其他处理都写在 `tool/`（只用标准库的 Go）中。
+- `arcade` / `arcade.cmd` + `tool/bootstrap.ps1`：只负责检查命令名、准备固定版本的 Go，构建并调用 `tool/`（`clean` 也在这里执行）。其他处理都写在 `tool/`（只用标准库的 Go）中。
+- 命令都在 `tool/main.go` 的表中。添加命令时，也要把名称加到 `arcade` 和 `bootstrap.ps1` 的列表中。参数检查写在 `check` 中，在下载 Kompou 和 gek-stack 之前完成。
 - `toolchain.env`：固定的版本和哈希值。没有指示就不要更新。更新 Go 之后，要确认 `TEST_TELEMETRY_DIR`（Go 的内部变量，用来避免把统计信息写到仓库之外）仍然有效。
 - 环境变量由 `tool/internal/toolchain/env.go` 生成。`arcade` 和 `bootstrap.ps1` 中也有用于构建 `tool/` 的相同设置，更改时三处要保持一致。
 - 手动记录的项目由 `tool/internal/metrics/fields.go` 中的表决定，指标由 `values.go` 中的表决定。报告的文字以三种语言写在 `words.go` 中。

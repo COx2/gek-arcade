@@ -17,7 +17,16 @@ pin() {
   printf '%s' "$value"
 }
 
+# Stop at a typo before getting Go. The same names as in tool/bootstrap.ps1 and in tool/main.go, which checks everything else.
+commands="setup new start run play build finish pack score exec fmt clean help -h --help"
+known=
+for name in "" $commands; do
+  if [ "${1:-}" = "$name" ]; then known=yes; fi
+done
+[ -n "$known" ] || fail "unknown command \"$1\". The commands are: $commands"
+
 if [ "${1:-}" = clean ]; then
+  [ $# -eq 1 ] || fail "clean takes no arguments, so nothing was removed."
   rm -rf "$toolchain"
   echo "Removed .toolchain"
   exit 0
