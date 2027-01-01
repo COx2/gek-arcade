@@ -102,6 +102,57 @@ func TestMouse(t *testing.T) {
     }
 }
 
+func TestMarks(t *testing.T) {
+    for i, want := range []int{3, 11, 3, 11} {
+        k := knobs[i]
+        marks := k.marks()
+        if len(marks) != want || marks[0] != k.low || marks[len(marks)-1] != k.high {
+            t.Errorf("%s: %v", k.label, marks)
+        }
+    }
+}
+
+func TestDrag(t *testing.T) {
+    g := start(t, twoPlayers)
+    // Each drag starts at 0. The last position is where the button goes up
+    drag := func(knob int, to ...float64) {
+        g.turning, g.turnedFrom, g.turned = knob, 0, false
+        for _, y := range to {
+            g.drag(y, true)
+        }
+        g.drag(to[len(to)-1], false)
+    }
+    for _, test := range []struct {
+        from int
+        to   []float64
+        want int
+    }{
+        {0, []float64{0}, 1}, // clicks go around
+        {2, []float64{0}, 0},
+        {0, []float64{-41}, 1},
+        {0, []float64{-79}, 1},
+        {0, []float64{-81}, 2},
+        {0, []float64{-15}, 1},
+        {2, []float64{15}, 1},
+        {1, []float64{5}, 2}, // a shaky click
+        {2, []float64{41}, 1},
+        {2, []float64{-200}, 2}, // drags stop at the ends
+        {0, []float64{200}, 0},
+        {0, []float64{-41, 0}, 0},
+    } {
+        g.set.Level = test.from
+        drag(0, test.to...)
+        if g.set.Level != test.want || g.turning != -1 {
+            t.Errorf("from %d by %v: %d, not %d", test.from, test.to, g.set.Level, test.want)
+        }
+    }
+    g.set.Volume = 5
+    drag(3, -18)
+    if g.set.Volume != 7 {
+        t.Errorf("volume %d", g.set.Volume)
+    }
+}
+
 func TestGlyphs(t *testing.T) {
     for _, k := range knobs {
         for _, s := range append(k.names, k.label) {

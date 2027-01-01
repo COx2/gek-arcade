@@ -49,6 +49,20 @@ func (k knob) angle(v int) float64 {
     return (float64(v-k.low)/float64(k.high-k.low) - 0.5) * 0.75
 }
 
+// marks returns the values that get a dot around the knob: every value, or
+// every third one when there are too many to tell the dots apart.
+func (k knob) marks() []int {
+    step := k.step
+    if (k.high-k.low)/step > 10 {
+        step *= 3
+    }
+    var values []int
+    for v := k.low; v <= k.high; v += step {
+        values = append(values, v)
+    }
+    return values
+}
+
 // keys are the buttons under the knobs.
 const (
     keyNew = iota
@@ -74,6 +88,36 @@ func (g *Game) turn(i, steps int) {
     g.tune()
     g.save()
     g.sound.Note(sound.Tick, 0, 0, 0.25, 0)
+}
+
+// drag turns the held knob while the mouse moves: up is to the right. A click
+// without moving is one step.
+func (g *Game) drag(y float64, held bool) {
+    k, distance := knobs[g.turning], 9.0
+    if k.names != nil {
+        distance = 40 // so that the whole range is about as long as the volume's
+    }
+    moved := g.turnedFrom - y
+    steps := int(moved / distance)
+    if !held && !g.turned && steps == 0 && math.Abs(moved) > 10 {
+        steps = int(math.Copysign(1, moved)) // a short drag counts, too, but not a shaky click
+    }
+    if steps != 0 {
+        g.turnedFrom, g.turned = g.turnedFrom-float64(steps)*distance, true
+        if k.wraps { // only clicks go around
+            v := *k.value(&g.set)
+            steps = max(k.low-v, min(k.high-v, steps))
+        }
+        if steps != 0 {
+            g.turn(g.turning, steps)
+        }
+    }
+    if !held {
+        if !g.turned {
+            g.turn(g.turning, 1)
+        }
+        g.turning = -1
+    }
 }
 
 func (g *Game) press(key int) {
@@ -123,17 +167,7 @@ func (g *Game) input() {
         g.choose(g.hover)
     }
     if g.turning >= 0 {
-        // Drag up to turn a knob to the right. A click without moving is one step
-        if steps := int((g.turnedFrom - y) / 9); steps != 0 && !knobs[g.turning].wraps {
-            g.turn(g.turning, steps)
-            g.turnedFrom, g.turned = g.turnedFrom-float64(steps)*9, true
-        }
-        if !ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) {
-            if !g.turned {
-                g.turn(g.turning, 1)
-            }
-            g.turning = -1
-        }
+        g.drag(y, ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft))
     }
     if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight) && under >= 0 {
         g.turn(under, -1)

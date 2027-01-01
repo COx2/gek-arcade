@@ -131,8 +131,8 @@ func drawBody(c canvas) {
     // The knobs
     for i, k := range knobs {
         x := float32(knobX + i*knobPitch)
-        for t := range 11 {
-            sin, cos := math.Sincos((float64(t)/10 - 0.5) * 0.75 * 2 * math.Pi)
+        for _, v := range k.marks() {
+            sin, cos := math.Sincos(k.angle(v) * 2 * math.Pi)
             r := float32(knobRadius + 9)
             c.dot(x+r*float32(sin), knobY-r*float32(cos), 1.1, grey)
         }
