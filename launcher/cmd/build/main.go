@@ -1,9 +1,11 @@
 // build makes the launcher with all games inside, and its installers, for Windows and macOS. It runs on both of them.
 // It comes from the build of gek-stack's template, with a step for the games. Start it with arcade pack:
 //
-//    build <windows|macos|all> <folder of a game>...
+//    build <windows|macos|all|webview> <folder of a game>...
 //
-// It needs Go and kompou. The name and the version of the launcher are in app.json.
+// webview makes the other launcher, the one in webview/ that plays the games as WebAssembly in one window. It's only for Windows.
+//
+// It needs Go and kompou. The name and the version of the launcher are in app.json, and those of the other one in webview/app.json.
 //
 // Environment variables:
 //
@@ -23,6 +25,7 @@ import (
     "os"
     "os/exec"
     "path/filepath"
+    "slices"
     "strings"
     "sync"
 )
@@ -36,21 +39,33 @@ const (
 
 func main() {
     log.SetFlags(0)
-    if len(os.Args) < 3 || os.Args[1] != "all" && os.Args[1] != "windows" && os.Args[1] != "macos" {
-        log.Fatal("usage: build <windows|macos|all> <folder of a game>...")
+    if len(os.Args) < 3 || !slices.Contains([]string{"windows", "macos", "all", "webview"}, os.Args[1]) {
+        log.Fatal("usage: build <windows|macos|all|webview> <folder of a game>...")
     }
-    what := os.Args[1]
-    if err := build(what != "macos", what != "windows", os.Args[2:]); err != nil {
+    if err := check(); err != nil {
         log.Fatal(err)
     }
+    what, games := os.Args[1], os.Args[2:]
+    var err error
+    if what == "webview" {
+        err = buildWebview(games)
+    } else {
+        err = build(what != "macos", what != "windows", games)
+    }
+    if err != nil {
+        log.Fatal(err)
+    }
+    fmt.Println("All done! Have a look in dist/")
 }
 
-func build(windows, macos bool, games []string) error {
+// Each system has its own signing tools, so the settings are separate, too
+var signWindows, signMac = os.Getenv("SIGNING_WINDOWS"), os.Getenv("SIGNING_MACOS")
+
+// check looks for what the build needs before it changes anything.
+func check() error {
     if _, err := exec.LookPath("kompou"); err != nil {
         return errors.New("can't find kompou. Please install it from https://cocotone.github.io/kompou/ and try again")
     }
-    // Each system has its own signing tools, so the settings are separate, too
-    signWindows, signMac := os.Getenv("SIGNING_WINDOWS"), os.Getenv("SIGNING_MACOS")
     for _, s := range []string{signWindows, signMac} {
         if s != "" {
             if _, err := os.Stat(s); err != nil {
@@ -58,26 +73,38 @@ func build(windows, macos bool, games []string) error {
             }
         }
     }
-    app, err := loadApp("app.json")
-    if err != nil {
-        return err
-    }
+    return nil
+}
 
-    fmt.Printf("== %s %s with %d games\n", app.Name, app.Version, len(games))
+// prepare empties build/, and puts the icon and the licenses of the programs into it.
+func prepare(app App, programs []program, games int) error {
+    fmt.Printf("== %s %s with %d games\n", app.Name, app.Version, games)
     // Start from nothing, so that a game that was taken out can't stay in the installers
     if err := errors.Join(os.RemoveAll("build"), os.MkdirAll(staging, 0o755)); err != nil {
         return err
     }
-    text, err := licenseText(app.Name, games)
+    text, err := licenseText(app.Name, programs)
     if err != nil {
         return err
     }
-    if err := errors.Join(write(licenses, text, 0o644), write(iconICO, ico(), 0o644)); err != nil {
+    return errors.Join(write(licenses, text, 0o644), write(iconICO, ico(), 0o644))
+}
+
+func build(windows, macos bool, games []string) error {
+    app, err := loadApp("app.json")
+    if err != nil {
+        return err
+    }
+    var programs []program
+    for _, dir := range append([]string{"."}, games...) {
+        programs = append(programs, program{dir, desktop})
+    }
+    if err := prepare(app, programs, len(games)); err != nil {
         return err
     }
     var steps []func() error
     if windows {
-        steps = append(steps, func() error { return windowsExe(app) })
+        steps = append(steps, func() error { return windowsExe(app, ".") })
     }
     if macos {
         for _, arch := range []string{"amd64", "arm64"} {
@@ -97,15 +124,19 @@ func build(windows, macos bool, games []string) error {
             return err
         }
     }
+    return installers(app, "installer/installer.ts", windows, macos)
+}
 
+// installers makes the installers from a definition of Kompou.
+func installers(app App, definition string, windows, macos bool) error {
     fmt.Println("== Installers")
     if err := os.MkdirAll("dist", 0o755); err != nil {
         return err
     }
     out := "dist/" + app.Exe + "-" + app.Version
-    steps = nil
+    var steps []func() error
     pack := func(signing, file string, args ...string) {
-        args = append([]string{"build", "installer/installer.ts", "-o", out + file}, args...)
+        args = append([]string{"build", definition, "-o", out + file}, args...)
         if signing != "" {
             args = append(args, "--signing", signing)
         }
@@ -123,11 +154,7 @@ func build(windows, macos bool, games []string) error {
         pack(signMac, "-macos-universal.pkg", "--target", "pkg")
         pack(signMac, "-macos-universal.dmg", "--target", "dmg")
     }
-    if err := parallel(steps...); err != nil {
-        return err
-    }
-    fmt.Println("All done! Have a look in dist/")
-    return nil
+    return parallel(steps...)
 }
 
 // latin reports whether the character set of the English .msi is sure to hold every letter.
@@ -229,15 +256,16 @@ func writeUniversal(to, file string) error {
     return write(to, bin, 0o755)
 }
 
-func windowsExe(app App) error {
+// windowsExe compiles the launcher in dir for Windows.
+func windowsExe(app App, dir string) error {
     // The .syso with the icon and the version goes next to main.go, where go build finds it
     err := run(nil, "go", "run", goWinres, "simply", "--arch", "amd64", "--icon", iconICO, "--manifest", "gui",
         "--product-version", app.Version, "--file-version", app.Version, "--product-name", app.Name,
-        "--file-description", app.Name, "--original-filename", app.Exe+".exe", "--out", "rsrc")
+        "--file-description", app.Name, "--original-filename", app.Exe+".exe", "--out", dir+"/rsrc")
     if err != nil {
         return err
     }
-    if err := compile(".", "windows", "amd64", app.Exe+".exe", " -H windowsgui"); err != nil {
+    if err := compile(dir, "windows", "amd64", app.Exe+".exe", " -H windowsgui"); err != nil {
         return err
     }
     return copyFile(staging+"windows/"+app.Exe+".exe", target("windows", "amd64", app.Exe+".exe"), 0o755)

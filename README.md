@@ -27,10 +27,11 @@ When the launcher opens, choose a game with ↑↓ and press Enter. When and how
 
 ### Without this repository
 
-There are two kinds of installers for Windows and macOS. Each has a Kompou project of its own.
+There are three kinds of installers. Each has a Kompou project of its own.
 
 - **One game**: `./arcade build <id>` makes it from `cabinets/<id>/installer/`.
 - **All in one**: `./arcade pack` puts the launcher and every completed game into one installer, from `launcher/installer/`. It doesn't record any plays. A game keeps its saved data in the same place as when it's installed by itself.
+- **All in one, in one window** (Windows only): `./arcade pack --webview` makes another launcher, from `launcher/webview/installer/`. It compiles the games to WebAssembly and plays them in its own window, using the WebView2 Runtime that Windows 10 and 11 normally have. The games run slower than in the other installers, and the picture can stop for a moment while a computer player is thinking. Saved data stays in the same place as above.
 
 ## Make
 
@@ -42,7 +43,7 @@ There are two kinds of installers for Windows and macOS. Each has a Kompou proje
 | `run <id>` | Runs the game |
 | `build <id> [windows\|macos\|all]` | Makes the installers in `cabinets/<id>/dist/` |
 | `finish <id>` | Records the completion. Run it again to add values that were still unknown |
-| `pack [windows\|macos\|all] [--unfinished] [--check]` | Makes the all-in-one installers in `launcher/dist/`. `--unfinished` adds the games that aren't completed, too. `--check` adds game 000, only to try them out |
+| `pack [windows\|macos\|all] [--webview] [--unfinished] [--check]` | Makes the all-in-one installers in `launcher/dist/`. `--webview` makes the one that plays in one window instead (Windows only). `--unfinished` adds the games that aren't completed, too. `--check` adds game 000, only to try them out |
 | `score` | Rebuilds `SCORES` and the lists of games in the READMEs, in all three languages |
 | `exec <id\|tool\|launcher> <command>` | Runs the pinned go or kompou in that folder |
 | `fmt <id\|tool\|launcher>` | Formats the Go code in the style of this repository |

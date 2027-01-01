@@ -188,24 +188,35 @@ func (a *app) build(id, target string) error {
 
 // packOptions are the arguments of pack.
 type packOptions struct {
-    target     string // windows, macos or all
+    target     string // windows, macos or all, or webview for the launcher with the games as WebAssembly
     check      bool   // adds the game for checking arcade
     unfinished bool   // adds the games that are not completed
 }
 
 func readPackOptions(args []string) (packOptions, error) {
-    o := packOptions{target: "all"}
+    o := packOptions{}
+    webview := false
     for _, arg := range args {
         switch arg {
         case "--check":
             o.check = true
         case "--unfinished":
             o.unfinished = true
+        case "--webview":
+            webview = true
         case "windows", "macos", "all":
             o.target = arg
         default:
-            return o, fmt.Errorf("pack takes windows, macos or all, --unfinished and --check, not %q", arg)
+            return o, fmt.Errorf("pack takes windows, macos or all, --webview, --unfinished and --check, not %q", arg)
         }
+    }
+    switch {
+    case webview && o.target != "" && o.target != "windows":
+        return o, fmt.Errorf("pack --webview is only for windows for now, not %s", o.target)
+    case webview:
+        o.target = "webview"
+    case o.target == "":
+        o.target = "all"
     }
     return o, nil
 }

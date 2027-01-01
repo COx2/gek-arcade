@@ -11,11 +11,20 @@ import (
     "strings"
 )
 
-// licenseText collects the licenses of the Go modules that are part of the launcher or of a game.
-func licenseText(app string, games []string) ([]byte, error) {
+// program is the folder of a launcher or a game, and the systems it's compiled for, each as its GOOS and GOARCH.
+type program struct {
+    dir     string
+    systems [][2]string
+}
+
+// desktop is for the programs that run on their own. Both kinds of Mac use the same modules.
+var desktop = [][2]string{{"darwin", "arm64"}, {"windows", "amd64"}}
+
+// licenseText collects the licenses of the Go modules that are part of the programs.
+func licenseText(app string, programs []program) ([]byte, error) {
     var mods []string
-    for _, dir := range append([]string{"."}, games...) {
-        list, err := modules(dir)
+    for _, p := range programs {
+        list, err := modules(p)
         if err != nil {
             return nil, err
         }
@@ -55,14 +64,13 @@ func licenseText(app string, games []string) ([]byte, error) {
     }
     fmt.Fprintf(&b, "\n\n%s\nDotGothic16, the font of the launcher\n%s\n\n%s", line, line, font)
 
-    root, err := exec.Command("go", "env", "GOROOT").Output()
+    root, err := goroot()
     if err != nil {
-        return nil, fmt.Errorf("go env: %w", err)
+        return nil, err
     }
-    goroot := strings.TrimSpace(string(root))
-    text, err := os.ReadFile(filepath.Join(goroot, "LICENSE"))
+    text, err := os.ReadFile(filepath.Join(root, "LICENSE"))
     if err != nil { // Go from Homebrew keeps it one folder up
-        if text, err = os.ReadFile(filepath.Join(goroot, "..", "LICENSE")); err != nil {
+        if text, err = os.ReadFile(filepath.Join(root, "..", "LICENSE")); err != nil {
             return nil, err
         }
     }
@@ -70,16 +78,25 @@ func licenseText(app string, games []string) ([]byte, error) {
     return b.Bytes(), nil
 }
 
-// modules lists the Go modules in the program of a folder, each as its path, version and folder.
-func modules(dir string) (mods []string, err error) {
-    for _, t := range [][2]string{{"darwin", "arm64"}, {"windows", "amd64"}} {
+// goroot returns the folder of Go.
+func goroot() (string, error) {
+    root, err := exec.Command("go", "env", "GOROOT").Output()
+    if err != nil {
+        return "", fmt.Errorf("go env: %w", err)
+    }
+    return strings.TrimSpace(string(root)), nil
+}
+
+// modules lists the Go modules in a program, each as its path, version and folder.
+func modules(p program) (mods []string, err error) {
+    for _, t := range p.systems {
         c := exec.Command("go", "list", "-deps", "-f", "{{with .Module}}{{if not .Main}}{{.Path}}\t{{.Version}}\t{{.Dir}}{{end}}{{end}}", ".")
-        c.Dir = dir
+        c.Dir = p.dir
         c.Env = append(os.Environ(), "CGO_ENABLED=0", "GOOS="+t[0], "GOARCH="+t[1])
         c.Stderr = os.Stderr
         out, err := c.Output()
         if err != nil {
-            return nil, fmt.Errorf("go list in %s: %w", dir, err)
+            return nil, fmt.Errorf("go list in %s: %w", p.dir, err)
         }
         for l := range strings.Lines(string(out)) {
             if l = strings.TrimSpace(l); l != "" {

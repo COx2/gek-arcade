@@ -7,7 +7,7 @@
 *.dmg
 *.app/
 *.exe
-installer/msi.d.ts
+msi.d.ts
 rsrc_windows_*.syso
 *.p12
 *.pfx

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!-- One game. index.html shows this page in a frame and removes it at the end, so nothing of the game stays behind. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Game</title>
+<style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden }
+</style>
+<script src="files.js"></script>
+<body>
+<script>
+    "use strict";
+    // The launcher sees its keys before the game does
+    addEventListener("keydown", e => parent.launcherKey(e), true);
+    // Ebitengine only hears keys while its canvas has the focus, and by itself it waits for a click
+    const focusGame = () => document.querySelector("canvas")?.focus();
+    addEventListener("focus", focusGame);
+    new MutationObserver(focusGame).observe(document.body, { childList: true });
+
+    // For full screen, the launcher makes its window larger. The browser's own way would end at Esc, which games use themselves
+    Object.defineProperty(document, "fullscreenElement", { get: () => parent.full ? document.documentElement : null });
+    Element.prototype.requestFullscreen = async () => parent.fullScreen(true);
+    document.exitFullscreen = async () => parent.fullScreen(false);
+
+    const { id, exe, saves, changed, ended } = parent.game;
+    const settings = "/settings/"; // the folder that os.UserConfigDir returns
+    const own = settings + exe + "/";
+    let output = "";
+    globalThis.fs = makeFiles(
+        Object.entries(saves).map(([name, data]) => [own + name, data]),
+        (path, data) => { if (path.startsWith(own)) changed(path.slice(own.length), data); },
+        text => { output = (output + text).slice(-4000); console.log(text); },
+    );
+</script>
+<script src="wasm_exec.js"></script>
+<script>
+    (async () => {
+        try {
+            const go = new Go();
+            go.env = { HOME: "/", XDG_CONFIG_HOME: settings };
+            let code = 0;
+            go.exit = c => { code = c; };
+            const file = await fetch(`games/${id}.wasm`);
+            if (!file.ok) throw new Error(`can't read games/${id}.wasm`);
+            const { instance } = await WebAssembly.instantiate(await file.arrayBuffer(), go.importObject);
+            await go.run(instance);
+            ended(code === 0 ? "" : output.trim() || `the game crashed: exit code ${code}`);
+        } catch (e) {
+            ended([output.trim(), String(e)].filter(Boolean).join("\n"));
+        }
+    })();
+</script>
+</body>
+</html>

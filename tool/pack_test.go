@@ -1,6 +1,7 @@
 package main
 
 import (
+    "strings"
     "testing"
 
     "gek-arcade/tool/internal/metrics"
@@ -32,6 +33,27 @@ func TestWhichGamesArePacked(t *testing.T) {
     } {
         if why := leaveOut(c.r, c.check, c.all); (why == "") != c.in {
             t.Errorf("%s: %q", c.name, why)
+        }
+    }
+}
+
+func TestPackOptions(t *testing.T) {
+    for _, c := range []struct {
+        args string
+        want packOptions
+    }{
+        {"", packOptions{target: "all"}},
+        {"macos --unfinished", packOptions{target: "macos", unfinished: true}},
+        {"--webview", packOptions{target: "webview"}},
+        {"--webview windows --check --unfinished", packOptions{target: "webview", check: true, unfinished: true}},
+    } {
+        if got, err := readPackOptions(strings.Fields(c.args)); err != nil || got != c.want {
+            t.Errorf("%q: %+v, %v", c.args, got, err)
+        }
+    }
+    for _, args := range []string{"--webview macos", "all --webview", "webview", "linux"} {
+        if got, err := readPackOptions(strings.Fields(args)); err == nil {
+            t.Errorf("no error for %q: %+v", args, got)
         }
     }
 }

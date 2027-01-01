@@ -1,0 +1,8 @@
+{
+  "name": "GEK Arcade WebView",
+  "exe": "GekArcadeWebView",
+  "version": "0.1.0",
+  "maker": "COx2",
+  "identifier": "io.github.cox2.gek-arcade-webview",
+  "upgradeCode": "{45094D4D-6813-425F-81B5-7C586BC09BF5}"
+}

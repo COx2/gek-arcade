@@ -122,7 +122,7 @@ svg{--d-bg:#fff;--d-ink:#15181b;--d-muted:#5c6166;--d-plain:#ebebe9;--d-mid:#cfd
 <text x="771" y="759" font-size="13" fill="var(--d-onk)">输出到 dist/</text>
 <path d="M735 730H756" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M759 730l-8 -4.5v9Z" fill="var(--d-ink)"/>
 <text x="20" y="828" font-size="18" font-weight="700" fill="var(--d-ink)">4. 全部合一：pack</text>
-<text x="20" y="849" font-size="13" fill="var(--d-muted)">除了第 3 步中每个游戏自己的安装包，还用 launcher/ 中的 Kompou 项目生成包含全部内容的安装包。</text>
+<text x="20" y="849" font-size="13" fill="var(--d-muted)">与第 3 步的安装包分开，用 launcher/ 中的 Kompou 项目生成。加上 --webview 时，游戏编译成 WebAssembly，在一个窗口内运行（仅限 Windows）。</text>
 <rect x="20" y="862" width="219" height="104" fill="var(--d-plain)"/>
 <text x="30" y="886" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">arcade pack</text>
 <text x="30" y="907" font-size="13" fill="var(--d-ink)">查看记录，</text>

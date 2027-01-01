@@ -26,8 +26,9 @@ const usage = `Usage: arcade [command]     (arcade.cmd on Windows)
                         make the installers in dist/ (all if left out)
   finish <id> [--set key=value]...
                         record the completion. Run it again to add values that were unknown
-  pack [windows|macos|all] [--unfinished] [--check]
+  pack [windows|macos|all] [--webview] [--unfinished] [--check]
                         make the installers of the launcher with all completed games, in launcher/dist/
+                        --webview makes another launcher instead, which plays the games as WebAssembly in one window (only windows)
                         --unfinished adds the games that are not completed, too
                         --check adds the game for checking arcade itself, to try the installers
   score                 rebuild SCORES and the lists of games in the READMEs
@@ -115,7 +116,7 @@ func (a *app) commands(args []string) map[string]command {
             return find()
         }, run: func() error { return a.build(id, target) }},
         "finish": {least: 1, most: 1000, noTools: true, run: func() error { return a.finish(args[0], args[1:]) }},
-        "pack": {most: 3, check: func() (err error) {
+        "pack": {most: 4, check: func() (err error) {
             pack, err = readPackOptions(args)
             return err
         }, run: func() error { return a.pack(pack) }},

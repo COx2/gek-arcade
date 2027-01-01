@@ -7,7 +7,7 @@ import (
 
 func TestLicenseText(t *testing.T) {
     t.Chdir("../..")
-    text, err := licenseText("GEK Arcade", []string{"../cabinets/000-template-check"})
+    text, err := licenseText("GEK Arcade", []program{{".", desktop}, {"../cabinets/000-template-check", desktop}})
     if err != nil {
         t.Fatal(err)
     }

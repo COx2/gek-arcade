@@ -14,7 +14,7 @@ new → make the game → build → finish → score
 4. `./arcade finish <id>`. Follow "Asking for finish" below.
 5. `./arcade score`. This updates `SCORES` and the lists of games in the READMEs, in all three languages.
 
-To share everything at once, run `./arcade pack`. It takes only the completed games; `--unfinished` adds the others. Raise `version` in `launcher/app.json` before sharing each new pack, or Windows won't replace the installed one.
+To share everything at once, run `./arcade pack`. It takes only the completed games; `--unfinished` adds the others. `--webview` makes the launcher that plays them as WebAssembly in one window instead (Windows only). Raise `version` in `launcher/app.json` (`launcher/webview/app.json` for `--webview`) before sharing each new pack, or Windows won't replace the installed one.
 
 ## Rules
 
@@ -60,8 +60,9 @@ Run in a terminal, `finish` asks its questions interactively. When Claude record
 - `tool/internal/toolchain/env.go` makes the environment variables. `arcade` and `bootstrap.ps1` have the same settings for building `tool/`. Keep the three in line.
 - The tables in `tool/internal/metrics/fields.go` (values entered by hand) and `values.go` (metrics) decide what is recorded. The words of the report are in `words.go`, in three languages.
 - `launcher/`: only the list and the screen. Started by arcade, it plays the sources: the internal command `arcade play <id>` starts the game and writes `plays.jsonl`. Installed from a pack, it starts the finished programs in its folder `games` and records nothing.
-- Each game has its own Kompou project in `cabinets/<id>/installer/`, and the all-in-one has another in `launcher/installer/`. They don't share an `upgradeCode`, so both can be installed side by side. Never change the one in `launcher/app.json`, either.
+- Each game has its own Kompou project in `cabinets/<id>/installer/`, and the all-in-ones have theirs in `launcher/installer/` and `launcher/webview/installer/`. They don't share an `upgradeCode`, so all can be installed side by side. Never change the ones in `launcher/app.json` and `launcher/webview/app.json`, either.
 - `launcher/cmd/build` compiles the games again from their sources and doesn't touch their folders or records. Packs aren't part of the measurements. The font of the launcher and its license are in `launcher/fonts/`. Replace both together.
+- `launcher/webview/`: the launcher of `pack --webview`. `main.go` opens the window with glaze and serves the folder `web` next to it. Each game runs in a frame (`web/play.html`), and `web/files.js` gives it files, which `saves.go` keeps where the installed game does. The games themselves aren't changed for it, so check a game there, too, if it uses anything that a browser doesn't have.
 - `cabinets/000-template-check/`: the unchanged template, for checking arcade itself. It isn't counted.
 - After changing `tool/` or `launcher/`, make sure `./arcade exec tool go test ./...` and `./arcade exec launcher go test ./...` pass.
 - `docs/images/pipeline*.svg` show the whole build system. When the flow changes, update all three.
