@@ -60,4 +60,5 @@ new → 制作 → build → finish → score
 - `launcher/`：只负责列表和画面。启动游戏和写入 `plays.jsonl` 由内部命令 `arcade play <id>` 完成。
 - `cabinets/000-template-check/`：未经改动的 template，用于验证 arcade 本身，不计入统计。
 - 更改 `tool/` 或 `launcher/` 后，要确保 `./arcade exec tool go test ./...` 和 `./arcade exec launcher go test ./...` 通过。
+- `docs/images/pipeline*.svg` 是构建系统的全貌图。流程有变化时，三份都要更新。
 - `tool/bootstrap.ps1` 只用 ASCII 书写，因为 Windows PowerShell 5.1 会使其他字符变成乱码。

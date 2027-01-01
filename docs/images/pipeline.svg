@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 968" width="1000" height="968" role="img" aria-label="The build system of gek-arcade in four parts. 1: a command gets the pinned Go, Kompou and gek-stack into .toolchain/. 2: the weekly pipeline new, run, build, finish and score, where each step writes to the record of the game and score makes the reports. 3: build prepares, compiles, stages and packages the installers. 4: the launcher starts games and logs the plays." font-family="system-ui,-apple-system,'Segoe UI',sans-serif">
+<style>
+svg{--d-bg:#fff;--d-ink:#15181b;--d-muted:#5c6166;--d-plain:#ebebe9;--d-mid:#cfd0ce;--d-go:#00add8;--d-ebi:#db5620;--d-kom:#1a47b8;--d-on:#15181b;--d-onk:#fff}
+@media(prefers-color-scheme:dark){svg{--d-bg:#121416;--d-ink:#f1f1ef;--d-muted:#a6a9ac;--d-plain:#26292c;--d-mid:#3d4145;--d-kom:#3361d8}}
+</style>
+<rect width="1000" height="968" fill="var(--d-bg)"/>
+<text x="20" y="38" font-size="22" font-weight="700" fill="var(--d-ink)">The build system of gek-arcade</text>
+<rect x="20" y="54" width="14" height="14" fill="var(--d-go)"/>
+<text x="41" y="66" font-size="13" fill="var(--d-muted)">Go</text>
+<rect x="80" y="54" width="14" height="14" fill="var(--d-ebi)"/>
+<text x="101" y="66" font-size="13" fill="var(--d-muted)">Ebitengine</text>
+<rect x="192" y="54" width="14" height="14" fill="var(--d-kom)"/>
+<text x="213" y="66" font-size="13" fill="var(--d-muted)">Kompou</text>
+<rect x="286" y="54" width="14" height="14" fill="var(--d-plain)"/>
+<text x="307" y="66" font-size="13" fill="var(--d-muted)">Other</text>
+<rect x="362.75" y="54.75" width="12.5" height="12.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="383" y="66" font-size="13" fill="var(--d-muted)">Not in git</text>
+<text x="20" y="108" font-size="18" font-weight="700" fill="var(--d-ink)">1. Get ready</text>
+<text x="20" y="129" font-size="13" fill="var(--d-muted)">Starts by itself with a command. Downloads only what is missing.</text>
+<rect x="20" y="142" width="219" height="86" fill="var(--d-plain)"/>
+<text x="30" y="166" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">toolchain.env</text>
+<text x="30" y="187" font-size="13" fill="var(--d-ink)">Pinned versions</text>
+<text x="30" y="205" font-size="13" fill="var(--d-ink)">and SHA-256 hashes</text>
+<rect x="267" y="142" width="219" height="86" fill="var(--d-go)"/>
+<text x="277" y="166" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">arcade / arcade.cmd</text>
+<text x="277" y="187" font-size="13" fill="var(--d-on)">Gets the official Go</text>
+<text x="277" y="205" font-size="13" fill="var(--d-on)">and checks its hash</text>
+<path d="M241 185H262" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M265 185l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="514" y="142" width="219" height="86" fill="var(--d-go)"/>
+<text x="524" y="166" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">go build tool/</text>
+<text x="524" y="187" font-size="13" fill="var(--d-on)">Builds the arcade</text>
+<text x="524" y="205" font-size="13" fill="var(--d-on)">command itself</text>
+<path d="M488 185H509" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M512 185l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="761" y="142" width="219" height="86" fill="var(--d-kom)"/>
+<text x="771" y="166" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-onk)">Kompou + gek-stack</text>
+<text x="771" y="187" font-size="13" fill="var(--d-onk)">Gets the installer maker</text>
+<text x="771" y="205" font-size="13" fill="var(--d-onk)">and the game template</text>
+<path d="M735 185H756" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M759 185l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M376 230V249" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M376 252l-4.5 -8h9Z" fill="var(--d-ink)"/>
+<path d="M623 230V249" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M623 252l-4.5 -8h9Z" fill="var(--d-ink)"/>
+<path d="M870 230V249" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M870 252l-4.5 -8h9Z" fill="var(--d-ink)"/>
+<rect x="267.75" y="254.75" width="711.5" height="38.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="279" y="279" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">.toolchain/</text>
+<text x="385" y="279" font-size="13" fill="var(--d-ink)">Tools and caches. The system&#x27;s go and kompou are never used.</text>
+<text x="20" y="340" font-size="18" font-weight="700" fill="var(--d-ink)">2. The weekly pipeline</text>
+<text x="20" y="361" font-size="13" fill="var(--d-muted)">Each step leaves its measurements in the record of the game.</text>
+<rect x="20" y="374" width="176" height="118" fill="var(--d-plain)"/>
+<text x="30" y="398" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">new &lt;name&gt;</text>
+<text x="30" y="419" font-size="13" fill="var(--d-ink)">Copies the template</text>
+<text x="30" y="437" font-size="13" fill="var(--d-ink)">and sets name and ID</text>
+<rect x="30" y="450" width="156" height="32" fill="var(--d-bg)"/>
+<text x="38" y="471" font-size="12.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">cabinets/NNN-name/</text>
+<path d="M108 494V515" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M108 518l-4.5 -8h9Z" fill="var(--d-ink)"/>
+<rect x="216" y="374" width="176" height="118" fill="var(--d-ebi)"/>
+<text x="226" y="398" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">run &lt;id&gt;</text>
+<text x="226" y="419" font-size="13" fill="var(--d-on)">Compiles the game</text>
+<text x="226" y="437" font-size="13" fill="var(--d-on)">and plays it</text>
+<path d="M198 412H211" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M214 412l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="226.75" y="450.75" width="154.5" height="30.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="234" y="471" font-size="12.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">.toolchain/bin/</text>
+<path d="M304 494V515" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M304 518l-4.5 -8h9Z" fill="var(--d-ink)"/>
+<rect x="412" y="374" width="176" height="118" fill="var(--d-kom)"/>
+<text x="422" y="398" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-onk)">build &lt;id&gt;</text>
+<text x="422" y="419" font-size="13" fill="var(--d-onk)">Makes the installers</text>
+<text x="422" y="437" font-size="13" fill="var(--d-onk)">(see 3)</text>
+<path d="M394 412H407" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M410 412l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="422.75" y="450.75" width="154.5" height="30.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="430" y="471" font-size="12.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">dist/</text>
+<path d="M500 494V515" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M500 518l-4.5 -8h9Z" fill="var(--d-ink)"/>
+<rect x="608" y="374" width="176" height="118" fill="var(--d-plain)"/>
+<text x="618" y="398" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">finish &lt;id&gt;</text>
+<text x="618" y="419" font-size="13" fill="var(--d-ink)">Asks what only</text>
+<text x="618" y="437" font-size="13" fill="var(--d-ink)">the author knows</text>
+<path d="M590 412H603" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M606 412l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="618.75" y="450.75" width="154.5" height="30.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="626" y="471" font-size="12.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">metrics/private/</text>
+<path d="M696 494V515" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M696 518l-4.5 -8h9Z" fill="var(--d-ink)"/>
+<rect x="804" y="374" width="176" height="224" fill="var(--d-plain)"/>
+<text x="814" y="398" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">score</text>
+<text x="814" y="419" font-size="13" fill="var(--d-ink)">Turns the records</text>
+<text x="814" y="437" font-size="13" fill="var(--d-ink)">into reports</text>
+<path d="M786 412H799" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M802 412l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="814" y="450" width="156" height="32" fill="var(--d-bg)"/>
+<text x="822" y="471" font-size="12.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">SCORES*.md</text>
+<rect x="814" y="490" width="156" height="32" fill="var(--d-bg)"/>
+<text x="822" y="511" font-size="12.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">README*.md</text>
+<rect x="814.75" y="530.75" width="154.5" height="30.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="822" y="551" font-size="12.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">metrics/private/</text>
+<rect x="20" y="520" width="764" height="78" fill="var(--d-mid)"/>
+<text x="30" y="545" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">metrics/games/NNN-name.json</text>
+<text x="30" y="567" font-size="13" fill="var(--d-ink)">Start time</text>
+<text x="226" y="567" font-size="13" fill="var(--d-ink)">Startup time,</text>
+<text x="226" y="584" font-size="13" fill="var(--d-ink)">first playable</text>
+<text x="422" y="567" font-size="13" fill="var(--d-ink)">Build time, sizes,</text>
+<text x="422" y="584" font-size="13" fill="var(--d-ink)">failures</text>
+<text x="618" y="567" font-size="13" fill="var(--d-ink)">Completion time,</text>
+<text x="618" y="584" font-size="13" fill="var(--d-ink)">answers</text>
+<path d="M786 559H799" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M802 559l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<text x="20" y="644" font-size="18" font-weight="700" fill="var(--d-ink)">3. Inside build</text>
+<text x="20" y="665" font-size="13" fill="var(--d-muted)">scripts/build calls cmd/build, which comes from gek-stack. Both Windows and macOS can make everything.</text>
+<rect x="20" y="678" width="219" height="104" fill="var(--d-plain)"/>
+<text x="30" y="702" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">cmd/build</text>
+<text x="30" y="723" font-size="13" fill="var(--d-ink)">Reads app.json, draws</text>
+<text x="30" y="741" font-size="13" fill="var(--d-ink)">the icon and collects</text>
+<text x="30" y="759" font-size="13" fill="var(--d-ink)">the licenses</text>
+<rect x="267" y="678" width="219" height="104" fill="var(--d-go)"/>
+<text x="277" y="702" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">go build × 3</text>
+<text x="277" y="723" font-size="13" fill="var(--d-on)">windows-amd64</text>
+<text x="277" y="741" font-size="13" fill="var(--d-on)">darwin-amd64</text>
+<text x="277" y="759" font-size="13" fill="var(--d-on)">darwin-arm64</text>
+<path d="M241 730H262" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M265 730l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="514.75" y="678.75" width="217.5" height="102.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="524" y="702" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">build/staging/</text>
+<text x="524" y="723" font-size="13" fill="var(--d-ink)">Windows: .exe</text>
+<text x="524" y="741" font-size="13" fill="var(--d-ink)">macOS: one universal .app</text>
+<text x="524" y="759" font-size="13" fill="var(--d-ink)">Both: licenses</text>
+<path d="M488 730H509" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M512 730l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="761" y="678" width="219" height="104" fill="var(--d-kom)"/>
+<text x="771" y="702" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-onk)">kompou build</text>
+<text x="771" y="723" font-size="13" fill="var(--d-onk)">Windows: .msi (en, ja)</text>
+<text x="771" y="741" font-size="13" fill="var(--d-onk)">macOS: .pkg, .dmg</text>
+<text x="771" y="759" font-size="13" fill="var(--d-onk)">Written to dist/</text>
+<path d="M735 730H756" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M759 730l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<text x="20" y="828" font-size="18" font-weight="700" fill="var(--d-ink)">4. Play</text>
+<text x="20" y="849" font-size="13" fill="var(--d-muted)">What happens when you start arcade without a command.</text>
+<rect x="20" y="862" width="219" height="86" fill="var(--d-go)"/>
+<text x="30" y="886" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">arcade</text>
+<text x="30" y="907" font-size="13" fill="var(--d-on)">Builds and starts</text>
+<text x="30" y="925" font-size="13" fill="var(--d-on)">the launcher</text>
+<rect x="267" y="862" width="219" height="86" fill="var(--d-ebi)"/>
+<text x="277" y="886" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">launcher/</text>
+<text x="277" y="907" font-size="13" fill="var(--d-on)">Lists cabinets/ and</text>
+<text x="277" y="925" font-size="13" fill="var(--d-on)">lets you choose a game</text>
+<path d="M241 905H262" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M265 905l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="514" y="862" width="219" height="86" fill="var(--d-ebi)"/>
+<text x="524" y="886" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">arcade play &lt;id&gt;</text>
+<text x="524" y="907" font-size="13" fill="var(--d-on)">Runs the game in</text>
+<text x="524" y="925" font-size="13" fill="var(--d-on)">a process of its own</text>
+<path d="M488 905H509" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M512 905l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="761.75" y="862.75" width="217.5" height="84.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="771" y="886" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">.local/plays.jsonl</text>
+<text x="771" y="907" font-size="13" fill="var(--d-ink)">When and how long you</text>
+<text x="771" y="925" font-size="13" fill="var(--d-ink)">played. Never sent</text>
+<path d="M735 905H756" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M759 905l-8 -4.5v9Z" fill="var(--d-ink)"/>
+</svg>

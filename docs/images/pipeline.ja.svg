@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 968" width="1000" height="968" role="img" aria-label="gek-arcade のビルドシステムの 4 つの部分。1: コマンドが、固定した Go、Kompou、gek-stack を .toolchain/ にそろえる。2: new、run、build、finish、score の毎週の流れ。各段階がゲームの記録に書き、score がレポートを作る。3: build が、準備、コンパイル、ステージング、パッケージの順にインストーラーを作る。4: ランチャーがゲームを起動し、プレイを記録する。" font-family="system-ui,-apple-system,'Hiragino Sans','Yu Gothic UI','Noto Sans JP',sans-serif">
+<style>
+svg{--d-bg:#fff;--d-ink:#15181b;--d-muted:#5c6166;--d-plain:#ebebe9;--d-mid:#cfd0ce;--d-go:#00add8;--d-ebi:#db5620;--d-kom:#1a47b8;--d-on:#15181b;--d-onk:#fff}
+@media(prefers-color-scheme:dark){svg{--d-bg:#121416;--d-ink:#f1f1ef;--d-muted:#a6a9ac;--d-plain:#26292c;--d-mid:#3d4145;--d-kom:#3361d8}}
+</style>
+<rect width="1000" height="968" fill="var(--d-bg)"/>
+<text x="20" y="38" font-size="22" font-weight="700" fill="var(--d-ink)">gek-arcade のビルドシステム</text>
+<rect x="20" y="54" width="14" height="14" fill="var(--d-go)"/>
+<text x="41" y="66" font-size="13" fill="var(--d-muted)">Go</text>
+<rect x="80" y="54" width="14" height="14" fill="var(--d-ebi)"/>
+<text x="101" y="66" font-size="13" fill="var(--d-muted)">Ebitengine</text>
+<rect x="192" y="54" width="14" height="14" fill="var(--d-kom)"/>
+<text x="213" y="66" font-size="13" fill="var(--d-muted)">Kompou</text>
+<rect x="286" y="54" width="14" height="14" fill="var(--d-plain)"/>
+<text x="307" y="66" font-size="13" fill="var(--d-muted)">それ以外</text>
+<rect x="378.75" y="54.75" width="12.5" height="12.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="399" y="66" font-size="13" fill="var(--d-muted)">git に入らない</text>
+<text x="20" y="108" font-size="18" font-weight="700" fill="var(--d-ink)">1. 道具をそろえる</text>
+<text x="20" y="129" font-size="13" fill="var(--d-muted)">コマンドを使うと自動で始まる。ダウンロードするのは、まだないものだけ。</text>
+<rect x="20" y="142" width="219" height="86" fill="var(--d-plain)"/>
+<text x="30" y="166" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">toolchain.env</text>
+<text x="30" y="187" font-size="13" fill="var(--d-ink)">固定したバージョンと</text>
+<text x="30" y="205" font-size="13" fill="var(--d-ink)">SHA-256</text>
+<rect x="267" y="142" width="219" height="86" fill="var(--d-go)"/>
+<text x="277" y="166" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">arcade / arcade.cmd</text>
+<text x="277" y="187" font-size="13" fill="var(--d-on)">公式の Go を取得し、</text>
+<text x="277" y="205" font-size="13" fill="var(--d-on)">ハッシュを確かめる</text>
+<path d="M241 185H262" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M265 185l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="514" y="142" width="219" height="86" fill="var(--d-go)"/>
+<text x="524" y="166" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">go build tool/</text>
+<text x="524" y="187" font-size="13" fill="var(--d-on)">arcade コマンド自体を</text>
+<text x="524" y="205" font-size="13" fill="var(--d-on)">ビルドする</text>
+<path d="M488 185H509" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M512 185l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="761" y="142" width="219" height="86" fill="var(--d-kom)"/>
+<text x="771" y="166" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-onk)">Kompou + gek-stack</text>
+<text x="771" y="187" font-size="13" fill="var(--d-onk)">インストーラー作成の道具と</text>
+<text x="771" y="205" font-size="13" fill="var(--d-onk)">ゲームのひな形を取得する</text>
+<path d="M735 185H756" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M759 185l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<path d="M376 230V249" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M376 252l-4.5 -8h9Z" fill="var(--d-ink)"/>
+<path d="M623 230V249" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M623 252l-4.5 -8h9Z" fill="var(--d-ink)"/>
+<path d="M870 230V249" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M870 252l-4.5 -8h9Z" fill="var(--d-ink)"/>
+<rect x="267.75" y="254.75" width="711.5" height="38.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="279" y="279" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">.toolchain/</text>
+<text x="385" y="279" font-size="13" fill="var(--d-ink)">道具とキャッシュ。システムの go と kompou は使わない。</text>
+<text x="20" y="340" font-size="18" font-weight="700" fill="var(--d-ink)">2. 毎週の流れ</text>
+<text x="20" y="361" font-size="13" fill="var(--d-muted)">どの段階も、計測した値をゲームの記録に残す。</text>
+<rect x="20" y="374" width="176" height="118" fill="var(--d-plain)"/>
+<text x="30" y="398" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">new &lt;name&gt;</text>
+<text x="30" y="419" font-size="13" fill="var(--d-ink)">ひな形をコピーし、</text>
+<text x="30" y="437" font-size="13" fill="var(--d-ink)">名前と ID を付ける</text>
+<rect x="30" y="450" width="156" height="32" fill="var(--d-bg)"/>
+<text x="38" y="471" font-size="12.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">cabinets/NNN-name/</text>
+<path d="M108 494V515" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M108 518l-4.5 -8h9Z" fill="var(--d-ink)"/>
+<rect x="216" y="374" width="176" height="118" fill="var(--d-ebi)"/>
+<text x="226" y="398" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">run &lt;id&gt;</text>
+<text x="226" y="419" font-size="13" fill="var(--d-on)">コンパイルして、</text>
+<text x="226" y="437" font-size="13" fill="var(--d-on)">ゲームを動かす</text>
+<path d="M198 412H211" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M214 412l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="226.75" y="450.75" width="154.5" height="30.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="234" y="471" font-size="12.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">.toolchain/bin/</text>
+<path d="M304 494V515" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M304 518l-4.5 -8h9Z" fill="var(--d-ink)"/>
+<rect x="412" y="374" width="176" height="118" fill="var(--d-kom)"/>
+<text x="422" y="398" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-onk)">build &lt;id&gt;</text>
+<text x="422" y="419" font-size="13" fill="var(--d-onk)">インストーラーを</text>
+<text x="422" y="437" font-size="13" fill="var(--d-onk)">作る（3 を参照）</text>
+<path d="M394 412H407" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M410 412l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="422.75" y="450.75" width="154.5" height="30.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="430" y="471" font-size="12.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">dist/</text>
+<path d="M500 494V515" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M500 518l-4.5 -8h9Z" fill="var(--d-ink)"/>
+<rect x="608" y="374" width="176" height="118" fill="var(--d-plain)"/>
+<text x="618" y="398" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">finish &lt;id&gt;</text>
+<text x="618" y="419" font-size="13" fill="var(--d-ink)">作者にしか</text>
+<text x="618" y="437" font-size="13" fill="var(--d-ink)">分からない値を聞く</text>
+<path d="M590 412H603" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M606 412l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="618.75" y="450.75" width="154.5" height="30.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="626" y="471" font-size="12.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">metrics/private/</text>
+<path d="M696 494V515" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M696 518l-4.5 -8h9Z" fill="var(--d-ink)"/>
+<rect x="804" y="374" width="176" height="224" fill="var(--d-plain)"/>
+<text x="814" y="398" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">score</text>
+<text x="814" y="419" font-size="13" fill="var(--d-ink)">記録から</text>
+<text x="814" y="437" font-size="13" fill="var(--d-ink)">レポートを作る</text>
+<path d="M786 412H799" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M802 412l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="814" y="450" width="156" height="32" fill="var(--d-bg)"/>
+<text x="822" y="471" font-size="12.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">SCORES*.md</text>
+<rect x="814" y="490" width="156" height="32" fill="var(--d-bg)"/>
+<text x="822" y="511" font-size="12.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">README*.md</text>
+<rect x="814.75" y="530.75" width="154.5" height="30.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="822" y="551" font-size="12.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">metrics/private/</text>
+<rect x="20" y="520" width="764" height="78" fill="var(--d-mid)"/>
+<text x="30" y="545" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">metrics/games/NNN-name.json</text>
+<text x="30" y="567" font-size="13" fill="var(--d-ink)">着手した時刻</text>
+<text x="226" y="567" font-size="13" fill="var(--d-ink)">起動時間、</text>
+<text x="226" y="584" font-size="13" fill="var(--d-ink)">初プレイ可能の時刻</text>
+<text x="422" y="567" font-size="13" fill="var(--d-ink)">ビルド時間、</text>
+<text x="422" y="584" font-size="13" fill="var(--d-ink)">サイズ、失敗回数</text>
+<text x="618" y="567" font-size="13" fill="var(--d-ink)">完成した時刻、</text>
+<text x="618" y="584" font-size="13" fill="var(--d-ink)">質問への答え</text>
+<path d="M786 559H799" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M802 559l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<text x="20" y="644" font-size="18" font-weight="700" fill="var(--d-ink)">3. build の中身</text>
+<text x="20" y="665" font-size="13" fill="var(--d-muted)">scripts/build が、gek-stack 由来の cmd/build を呼ぶ。Windows でも macOS でも、両方の OS 用を作る。</text>
+<rect x="20" y="678" width="219" height="104" fill="var(--d-plain)"/>
+<text x="30" y="702" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">cmd/build</text>
+<text x="30" y="723" font-size="13" fill="var(--d-ink)">app.json を読み、</text>
+<text x="30" y="741" font-size="13" fill="var(--d-ink)">アイコンを描き、</text>
+<text x="30" y="759" font-size="13" fill="var(--d-ink)">ライセンス文を集める</text>
+<rect x="267" y="678" width="219" height="104" fill="var(--d-go)"/>
+<text x="277" y="702" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">go build × 3</text>
+<text x="277" y="723" font-size="13" fill="var(--d-on)">windows-amd64</text>
+<text x="277" y="741" font-size="13" fill="var(--d-on)">darwin-amd64</text>
+<text x="277" y="759" font-size="13" fill="var(--d-on)">darwin-arm64</text>
+<path d="M241 730H262" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M265 730l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="514.75" y="678.75" width="217.5" height="102.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="524" y="702" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">build/staging/</text>
+<text x="524" y="723" font-size="13" fill="var(--d-ink)">Windows: .exe</text>
+<text x="524" y="741" font-size="13" fill="var(--d-ink)">macOS: 1 つにまとめた .app</text>
+<text x="524" y="759" font-size="13" fill="var(--d-ink)">両方: ライセンス文</text>
+<path d="M488 730H509" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M512 730l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="761" y="678" width="219" height="104" fill="var(--d-kom)"/>
+<text x="771" y="702" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-onk)">kompou build</text>
+<text x="771" y="723" font-size="13" fill="var(--d-onk)">Windows: .msi（英語、日本語）</text>
+<text x="771" y="741" font-size="13" fill="var(--d-onk)">macOS: .pkg、.dmg</text>
+<text x="771" y="759" font-size="13" fill="var(--d-onk)">dist/ に書き出す</text>
+<path d="M735 730H756" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M759 730l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<text x="20" y="828" font-size="18" font-weight="700" fill="var(--d-ink)">4. 遊ぶ</text>
+<text x="20" y="849" font-size="13" fill="var(--d-muted)">arcade を、コマンドなしで起動したとき。</text>
+<rect x="20" y="862" width="219" height="86" fill="var(--d-go)"/>
+<text x="30" y="886" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">arcade</text>
+<text x="30" y="907" font-size="13" fill="var(--d-on)">ランチャーをビルドし、</text>
+<text x="30" y="925" font-size="13" fill="var(--d-on)">起動する</text>
+<rect x="267" y="862" width="219" height="86" fill="var(--d-ebi)"/>
+<text x="277" y="886" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">launcher/</text>
+<text x="277" y="907" font-size="13" fill="var(--d-on)">cabinets/ を一覧にし、</text>
+<text x="277" y="925" font-size="13" fill="var(--d-on)">ゲームを選んでもらう</text>
+<path d="M241 905H262" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M265 905l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="514" y="862" width="219" height="86" fill="var(--d-ebi)"/>
+<text x="524" y="886" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-on)">arcade play &lt;id&gt;</text>
+<text x="524" y="907" font-size="13" fill="var(--d-on)">ゲームを、別の</text>
+<text x="524" y="925" font-size="13" fill="var(--d-on)">プロセスで動かす</text>
+<path d="M488 905H509" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M512 905l-8 -4.5v9Z" fill="var(--d-ink)"/>
+<rect x="761.75" y="862.75" width="217.5" height="84.5" fill="var(--d-bg)" stroke="var(--d-ink)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="771" y="886" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="var(--d-ink)">.local/plays.jsonl</text>
+<text x="771" y="907" font-size="13" fill="var(--d-ink)">遊んだ日時と時間。</text>
+<text x="771" y="925" font-size="13" fill="var(--d-ink)">外部には送信しない</text>
+<path d="M735 905H756" stroke="var(--d-ink)" stroke-width="1.5"/><path d="M759 905l-8 -4.5v9Z" fill="var(--d-ink)"/>
+</svg>

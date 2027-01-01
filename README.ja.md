@@ -40,6 +40,10 @@ Go も Kompou も、先に入れておく必要はありません。初回だけ
 
 毎週の進め方と記録のルールは [CLAUDE.ja.md](CLAUDE.ja.md) に、比較対象の記録の形式は [metrics/baselines/README.ja.md](metrics/baselines/README.ja.md) にあります。
 
+### 全体像
+
+![gek-arcade のビルドシステム。道具の準備、new から score までの毎週の流れ、build の中身、ランチャー](docs/images/pipeline.ja.svg)
+
 ### 金額の設定
 
 このリポジトリは Public なので、金額は git に入れません。計算したいときは `metrics/config.example.json` を `metrics/config.json` にコピーして、時間単価（`hourly_rate`）、年間固定費（`annual_fixed_cost`）、固定費を割る本数（`fixed_cost_divisor`）を書いてください。金額入りのレポートは `metrics/private/SCORES.md` にできます。`metrics/config.json`、`metrics/private/`、`.local/` は手元にしかないので、必要ならバックアップしてください。
