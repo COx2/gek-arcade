@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "002-reversi-overdrive",
+  "stack": "gek-stack",
+  "excluded": "",
+  "versions": {
+    "gek_stack": "fc2ee6f46006156697e01f9ad858dc933b8e187b",
+    "go": "1.27.5",
+    "kompou": "1.4.3"
+  },
+  "template_hash": "c187eb924e12858df0264bb4d8b8cbdc9e850a5d70375007c1d1df4fd4ddcfbe",
+  "started_at": "2027-01-01T15:13:18+09:00",
+  "playable_at": "2027-01-01T15:26:15+09:00",
+  "dist_at": "2027-01-01T15:26:39+09:00",
+  "finished_at": null,
+  "compile_failures": 0,
+  "builds": [
+    {
+      "at": "2027-01-01T15:26:27+09:00",
+      "on": "windows/amd64",
+      "target": "all",
+      "ok": true,
+      "seconds": 12.3,
+      "outputs": [
+        {
+          "file": "ReversiOverdrive-0.1.0-macos-universal.dmg",
+          "bytes": 11982052
+        },
+        {
+          "file": "ReversiOverdrive-0.1.0-macos-universal.pkg",
+          "bytes": 12045490
+        },
+        {
+          "file": "ReversiOverdrive-0.1.0-windows-x64-en.msi",
+          "bytes": 6914048
+        },
+        {
+          "file": "ReversiOverdrive-0.1.0-windows-x64-ja.msi",
+          "bytes": 6914048
+        },
+        {
+          "file": "Uninstall ReversiOverdrive-0.1.0-macos-universal.pkg",
+          "bytes": 8547
+        }
+      ]
+    }
+  ],
+  "startup_ms": [
+    475,
+    761
+  ],
+  "manual": {
+    "ai_models": null,
+    "cut_scope": null,
+    "fun": null,
+    "installed": null,
+    "known_bugs": null,
+    "license_limits": null,
+    "os_blocked": null,
+    "outcome": null,
+    "players": null,
+    "recipients": null,
+    "replay_asked": null,
+    "replay_yes": null,
+    "size": null,
+    "strengths": null,
+    "stuck": null,
+    "verified_os": null,
+    "work_hours": null
+  }
+}

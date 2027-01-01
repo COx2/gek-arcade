@@ -1,0 +1,3 @@
+# Use LF on every system. Only .bat files need the line endings of Windows
+* text=auto eol=lf
+*.bat text eol=crlf

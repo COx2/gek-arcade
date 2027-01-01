@@ -1,0 +1,131 @@
+package game
+
+import (
+    "math"
+
+    "github.com/hajimehoshi/ebiten/v2"
+    "github.com/hajimehoshi/ebiten/v2/inpututil"
+)
+
+const (
+    menuY    = 468 // the middle of the first line of the menu
+    menuStep = 54
+)
+
+func confirmed() bool {
+    return inpututil.IsKeyJustPressed(ebiten.KeyEnter) || inpututil.IsKeyJustPressed(ebiten.KeySpace)
+}
+
+func clicked() bool { return inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) }
+
+// hurry is true while you hold a button, to make the show faster.
+func hurry() bool {
+    return inpututil.MouseButtonPressDuration(ebiten.MouseButtonLeft) > 15 || inpututil.KeyPressDuration(ebiten.KeySpace) > 15 ||
+        inpututil.KeyPressDuration(ebiten.KeyEnter) > 15
+}
+
+// held is true when the key goes down, and again and again while it stays down.
+func held(key ebiten.Key) bool {
+    d := inpututil.KeyPressDuration(key)
+    return d == 1 || d >= 20 && d%5 == 0
+}
+
+func (g *Game) input() {
+    switch {
+    case inpututil.IsKeyJustPressed(ebiten.KeyF):
+        ebiten.SetFullscreen(!ebiten.IsFullscreen())
+    case inpututil.IsKeyJustPressed(ebiten.KeyC):
+        g.calm = !g.calm
+        g.sound.Click(false)
+    case inpututil.IsKeyJustPressed(ebiten.KeyM):
+        g.mute = !g.mute
+    case inpututil.IsKeyJustPressed(ebiten.KeyEscape) && g.scene != title:
+        g.show()
+        return
+    }
+    x, y := ebiten.CursorPosition()
+    moved := x != g.mx || y != g.my
+    g.mx, g.my = x, y
+
+    switch g.scene {
+    case title:
+        was := g.choice
+        if held(ebiten.KeyArrowDown) {
+            g.choice = (g.choice + 1) % len(choices)
+        }
+        if held(ebiten.KeyArrowUp) {
+            g.choice = (g.choice + len(choices) - 1) % len(choices)
+        }
+        line := choiceAt(x, y)
+        if line >= 0 && moved {
+            g.choice = line
+        }
+        if g.choice != was {
+            g.sound.Click(false)
+        }
+        if confirmed() || clicked() && line >= 0 {
+            g.start(g.choice)
+        }
+    case playing:
+        if !g.mayChoose() {
+            return
+        }
+        was := g.cursor
+        if moved || clicked() {
+            g.cursor = g.squareAt(float32(x), float32(y))
+        }
+        for key, d := range map[ebiten.Key]int{
+            ebiten.KeyArrowLeft: -1, ebiten.KeyArrowRight: 1, ebiten.KeyArrowUp: -8, ebiten.KeyArrowDown: 8,
+        } {
+            if !held(key) {
+                continue
+            }
+            if g.cursor < 0 {
+                g.cursor = 27
+            } else if to := g.cursor + d; to >= 0 && to < 64 && (abs(d) == 8 || to/8 == g.cursor/8) {
+                g.cursor = to
+            }
+        }
+        if g.cursor != was && g.cursor >= 0 {
+            g.sound.Click(false)
+        }
+        if g.cursor >= 0 && (clicked() || confirmed()) {
+            g.choose(g.cursor)
+        }
+    case over:
+        if confirmed() || clicked() {
+            g.start(g.choice)
+        }
+    }
+}
+
+// choose plays on a square if it's allowed.
+func (g *Game) choose(square int) {
+    if g.state.Moves()>>square&1 == 0 {
+        g.sound.Click(true)
+        g.view.kick(0.15)
+        return
+    }
+    g.play(square)
+}
+
+func choiceAt(x, y int) int {
+    line := int(math.Round(float64(y-menuY) / menuStep))
+    if line < 0 || line >= len(choices) || abs(x-Width/2) > 190 {
+        return -1
+    }
+    return line
+}
+
+// squareAt finds the square at a place on the screen: the one whose middle is the nearest.
+func (g *Game) squareAt(x, y float32) int {
+    best, nearest := -1, float32(math.MaxFloat32)
+    for i := range 64 {
+        sx, sy, size, ok := g.stage.project(place(i))
+        d := (sx-x)*(sx-x) + (sy-y)*(sy-y)
+        if ok && d < nearest && d < size*size*0.5 {
+            best, nearest = i, d
+        }
+    }
+    return best
+}

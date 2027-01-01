@@ -1,0 +1,8 @@
+{
+  "name": "Reversi Overdrive",
+  "exe": "ReversiOverdrive",
+  "version": "0.1.0",
+  "maker": "COx2",
+  "identifier": "io.github.cox2.reversi-overdrive",
+  "upgradeCode": "{2AF6F367-1E9E-47FF-B3A6-70C2C677555A}"
+}

@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "id": "001-rv-8",
+  "stack": "gek-stack",
+  "excluded": "",
+  "versions": {
+    "gek_stack": "fc2ee6f46006156697e01f9ad858dc933b8e187b",
+    "go": "1.27.5",
+    "kompou": "1.4.3"
+  },
+  "template_hash": "c187eb924e12858df0264bb4d8b8cbdc9e850a5d70375007c1d1df4fd4ddcfbe",
+  "started_at": "2027-01-01T15:03:36+09:00",
+  "playable_at": null,
+  "dist_at": "2027-01-01T15:13:08+09:00",
+  "finished_at": null,
+  "compile_failures": 0,
+  "builds": [
+    {
+      "at": "2027-01-01T15:10:43+09:00",
+      "on": "windows/amd64",
+      "target": "all",
+      "ok": true,
+      "seconds": 6.6,
+      "outputs": [
+        {
+          "file": "RV8-0.1.0-macos-universal.dmg",
+          "bytes": 7330159
+        },
+        {
+          "file": "RV8-0.1.0-macos-universal.pkg",
+          "bytes": 7362204
+        },
+        {
+          "file": "RV8-0.1.0-windows-x64-en.msi",
+          "bytes": 4485120
+        },
+        {
+          "file": "RV8-0.1.0-windows-x64-ja.msi",
+          "bytes": 4485120
+        },
+        {
+          "file": "Uninstall RV8-0.1.0-macos-universal.pkg",
+          "bytes": 8433
+        }
+      ]
+    },
+    {
+      "at": "2027-01-01T15:13:02+09:00",
+      "on": "windows/amd64",
+      "target": "all",
+      "ok": true,
+      "seconds": 6,
+      "outputs": [
+        {
+          "file": "RV8-0.1.0-macos-universal.dmg",
+          "bytes": 7338517
+        },
+        {
+          "file": "RV8-0.1.0-macos-universal.pkg",
+          "bytes": 7369824
+        },
+        {
+          "file": "RV8-0.1.0-windows-x64-en.msi",
+          "bytes": 4489216
+        },
+        {
+          "file": "RV8-0.1.0-windows-x64-ja.msi",
+          "bytes": 4489216
+        },
+        {
+          "file": "Uninstall RV8-0.1.0-macos-universal.pkg",
+          "bytes": 8434
+        }
+      ]
+    }
+  ],
+  "startup_ms": [
+    1346,
+    1455
+  ],
+  "manual": {
+    "ai_models": null,
+    "cut_scope": null,
+    "fun": null,
+    "installed": null,
+    "known_bugs": null,
+    "license_limits": null,
+    "os_blocked": null,
+    "outcome": null,
+    "players": null,
+    "recipients": null,
+    "replay_asked": null,
+    "replay_yes": null,
+    "size": null,
+    "strengths": null,
+    "stuck": null,
+    "verified_os": null,
+    "work_hours": null
+  }
+}

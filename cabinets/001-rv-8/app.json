@@ -1,0 +1,8 @@
+{
+  "name": "RV-8",
+  "exe": "RV8",
+  "version": "0.1.0",
+  "maker": "COx2",
+  "identifier": "io.github.cox2.rv-8",
+  "upgradeCode": "{D64B6704-079C-47CC-96F1-8C9DD8515044}"
+}
